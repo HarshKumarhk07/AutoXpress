@@ -58,9 +58,9 @@ export default function Login() {
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '1.2rem' }}>
           <Link to="/" className="login-logo" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-            <img src="/logo.png" alt="Auto Xpress" style={{ height: 54, objectFit: 'contain' }} />
+            <div style={{ width: 54, height: 54, borderRadius: '14px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, color: 'white', fontSize: '1.5rem' }}>GK</span></div>
             <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, color: '#0F172A', fontSize: '1.6rem', letterSpacing: '0.03em' }}>
-              Auto Xpress
+              GK Motors
             </span>
           </Link>
           <h1 className="login-title" style={{ color: '#111', fontSize: '1.6rem', fontWeight: 900, marginTop: '1rem', fontFamily: 'Rajdhani, sans-serif' }}>Welcome Back</h1>

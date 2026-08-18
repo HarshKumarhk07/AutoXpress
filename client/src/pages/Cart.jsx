@@ -112,7 +112,7 @@ export default function Cart() {
             key: rzpKey,
             amount: rzpOrder.amount,
             currency: rzpOrder.currency || 'INR',
-            name: 'AutoXpress', description: 'Premium Showroom Order',
+            name: 'GK Motors', description: 'Premium Showroom Order',
             order_id: rzpOrder.id,
             prefill: { name: user.name, email: user.email, contact: user.phone || '' },
             theme: { color: '#1E3A8A' },

@@ -1,85 +1,43 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
-import { ShoppingCart, Menu, X, ChevronDown, User, Heart, LogOut, Settings, Wrench, MapPin, Search } from 'lucide-react';
-import API from '../../api/axios';
-
-
+import { Menu, X, ChevronDown, User, LogOut, Settings, Wrench, Phone } from 'lucide-react';
+// [GK MOTORS] cart / wishlist / pincode / catalog-search removed with the marketplace.
+// import { useCart } from '../../context/CartContext';
+// import { ShoppingCart, Heart, MapPin, Search } from 'lucide-react';
+// import API from '../../api/axios';
 
 const navLinks = [
-  { label: 'Buy Cars', href: '/bikes' },
-  { label: 'Rent Car', href: '/rentals' },
-  { label: 'Sell Car', href: '/sell' },
-  { label: 'Service', href: '/services' },
-  { label: 'Parts', href: '/parts' },
-  { label: 'Featured', href: '/bikes/featured' },
-  { label: 'Bestseller', href: '/bikes/bestseller' },
+  { label: 'Home', href: '/' },
+  { label: 'Services', href: '/services' },
+  { label: 'My Bookings', href: '/my-bookings' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];
 
+/* [GK MOTORS TRANSFORM] Marketplace nav links — restore alongside the routes in App.jsx
+const marketplaceLinks = [
+  { label: 'Buy Cars', href: '/bikes' },
+  { label: 'Rent Car', href: '/rentals' },
+  { label: 'Sell Car', href: '/sell' },
+  { label: 'Parts', href: '/parts' },
+  { label: 'Featured', href: '/bikes/featured' },
+  { label: 'Bestseller', href: '/bikes/bestseller' },
+];
+*/
+
+const isActive = (pathname, href) =>
+  href === '/' ? pathname === '/' : pathname.startsWith(href);
+
 export default function Navbar() {
   const { user, logout } = useAuth();
-  const { itemCount } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [pincode, setPincode] = useState(() => localStorage.getItem('selectedPincode') || '');
-  const [isDeliverable, setIsDeliverable] = useState(null);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-
-  // Auto-save & check availability when 6-digit pincode entered
-  useEffect(() => {
-    if (pincode.length === 6) {
-      const saved = localStorage.getItem('selectedPincode');
-      if (saved !== pincode) {
-        localStorage.setItem('selectedPincode', pincode);
-        window.dispatchEvent(new Event('pincode-updated'));
-      }
-      API.get('/store/parts', { params: { pincode, limit: 1 } })
-        .then(({ data }) => setIsDeliverable((data.total || 0) > 0))
-        .catch(() => setIsDeliverable(false));
-    } else if (pincode.length === 0) {
-      setIsDeliverable(null);
-      if (localStorage.getItem('selectedPincode')) {
-        localStorage.removeItem('selectedPincode');
-        window.dispatchEvent(new Event('pincode-updated'));
-      }
-    } else {
-      setIsDeliverable(null);
-    }
-  }, [pincode]);
-
-  // Sync pincode when another component updates it
-  useEffect(() => {
-    const handlePincodeUpdate = () => {
-      const saved = localStorage.getItem('selectedPincode') || '';
-      setPincode(prev => prev !== saved ? saved : prev);
-    };
-    window.addEventListener('pincode-updated', handlePincodeUpdate);
-    return () => window.removeEventListener('pincode-updated', handlePincodeUpdate);
-  }, []);
-
-  const handleSearchSubmit = (e) => {
-    e?.preventDefault();
-    if (searchQuery.trim().length >= 1) {
-      setSearchOpen(false);
-      setMobileOpen(false);
-      navigate(`/bikes?search=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchQuery('');
-    }
-  };
-
   const handleLogout = () => {
     logout();
-    // Clear pincode on logout like the shoe project
-    localStorage.removeItem('selectedPincode');
-    setPincode('');
-    window.dispatchEvent(new Event('pincode-updated'));
     navigate('/');
     setDropdownOpen(false);
   };
@@ -88,11 +46,18 @@ export default function Navbar() {
     <nav style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderBottom: '1px solid rgba(0, 0, 0, 0.05)' }} className="sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-1 sm:gap-2 mr-4 sm:mr-0">
-            <img src="/logo.png" alt="Auto Xpress" style={{ objectFit: 'contain' }} className="h-12 sm:h-16" />
-            <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, color: '#0F172A', letterSpacing: '0.03em' }} className="text-[1rem] sm:text-[1.35rem] whitespace-nowrap">
-              Auto Xpress
+          {/* Logo — text based for now */}
+          <Link to="/" className="flex items-center gap-2 mr-4 sm:mr-0" style={{ textDecoration: 'none' }}>
+            <div style={{
+              width: 38, height: 38, borderRadius: '10px',
+              background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              flexShrink: 0, boxShadow: '0 4px 12px rgba(30, 58, 138, 0.25)'
+            }}>
+              <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, color: 'white', fontSize: '1.05rem', letterSpacing: '-0.02em' }}>GK</span>
+            </div>
+            <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, color: '#0F172A', letterSpacing: '0.03em' }} className="text-[1.05rem] sm:text-[1.35rem] whitespace-nowrap">
+              GK Motors
             </span>
           </Link>
 
@@ -103,18 +68,18 @@ export default function Navbar() {
                 key={link.href}
                 to={link.href}
                 style={{
-                  color: location.pathname.startsWith(link.href) ? '#1E3A8A' : '#475569',
-                  padding: '0.4rem 0.6rem',
+                  color: isActive(location.pathname, link.href) ? '#1E3A8A' : '#475569',
+                  padding: '0.4rem 0.7rem',
                   borderRadius: '6px',
-                  fontSize: '0.82rem',
-                  fontWeight: 500,
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
                   textDecoration: 'none',
                   transition: 'all 0.2s',
                   fontFamily: 'Rajdhani, sans-serif',
                   letterSpacing: '0.04em'
                 }}
-                onMouseEnter={(e) => { if (!location.pathname.startsWith(link.href)) e.target.style.color = '#0F172A'; }}
-                onMouseLeave={(e) => { if (!location.pathname.startsWith(link.href)) e.target.style.color = '#475569'; }}
+                onMouseEnter={(e) => { if (!isActive(location.pathname, link.href)) e.target.style.color = '#0F172A'; }}
+                onMouseLeave={(e) => { if (!isActive(location.pathname, link.href)) e.target.style.color = '#475569'; }}
               >
                 {link.label}
               </Link>
@@ -122,67 +87,30 @@ export default function Navbar() {
           </div>
 
           {/* Right side */}
-          <div className="flex items-center gap-3 flex-shrink-0">
-            {/* Search Toggle */}
-            <div style={{ position: 'relative' }}>
-              {!searchOpen ? (
-                <button onClick={() => { setSearchOpen(true); setTimeout(() => document.getElementById(window.innerWidth < 768 ? 'nav-search-input-mobile' : 'nav-search-input')?.focus(), 100); }}
-                  style={{ color: '#0F172A', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-                  <Search size={20} />
-                </button>
-              ) : (
-                <>
-                  <form onSubmit={handleSearchSubmit} className="hidden md:flex items-center" style={{ gap: '0.5rem', background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '0.3rem 0.7rem', position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)', zIndex: 50, width: '220px' }}>
-                    <Search size={14} style={{ color: '#1E3A8A', flexShrink: 0 }} />
-                    <input
-                      id="nav-search-input"
-                      type="text"
-                      placeholder="Search cars, parts..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      onBlur={() => { if (!searchQuery) setSearchOpen(false); }}
-                      style={{ background: 'none', border: 'none', outline: 'none', color: '#0F172A', flex: 1, fontSize: '0.82rem', fontWeight: 600 }}
-                    />
-                    {searchQuery && (
-                      <button type="button" onClick={() => { setSearchQuery(''); setSearchOpen(false); }} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', fontSize: '1.2rem', lineHeight: 1 }}>×</button>
-                    )}
-                  </form>
-                </>
-              )}
-            </div>
-
-            {/* Pincode Input */}
-            <div className="hidden md:flex items-center gap-1.5" style={{ background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '0.3rem 0.7rem' }}>
-              <MapPin size={13} style={{ color: '#1E3A8A', flexShrink: 0 }} />
-              <input
-                type="text"
-                placeholder="Pincode"
-                maxLength="6"
-                value={pincode}
-                onChange={e => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                style={{ background: 'none', border: 'none', outline: 'none', color: '#0F172A', width: 62, fontSize: '0.82rem', fontWeight: 600 }}
-              />
-              {isDeliverable !== null && (
-                <span style={{ fontSize: '0.68rem', fontWeight: 700, color: isDeliverable ? '#10B981' : '#EF4444', whiteSpace: 'nowrap' }}>
-                  {isDeliverable ? '✓' : '✗'}
-                </span>
-              )}
-            </div>
-
-            {/* Cart */}
-            <Link to="/cart" style={{ position: 'relative', color: '#0F172A', display: 'flex', alignItems: 'center' }}>
-              <ShoppingCart size={20} />
-              {itemCount > 0 && (
-                <span style={{
-                  position: 'absolute', top: '-8px', right: '-8px',
-                  background: '#1E3A8A', color: 'white', borderRadius: '50%',
-                  width: '18px', height: '18px', fontSize: '0.7rem',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700,
-                }}>
-                  {itemCount}
-                </span>
-              )}
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            {/* Book Service CTA */}
+            <Link
+              to="/services"
+              className="hidden sm:inline-flex"
+              style={{
+                alignItems: 'center', gap: '0.4rem',
+                background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)',
+                color: 'white', padding: '0.45rem 1rem', borderRadius: '10px',
+                fontSize: '0.78rem', fontWeight: 800, textDecoration: 'none',
+                fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.06em',
+                textTransform: 'uppercase', whiteSpace: 'nowrap',
+                boxShadow: '0 4px 14px rgba(30, 58, 138, 0.25)', transition: 'all 0.2s'
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
+            >
+              <Wrench size={14} /> Book Service
             </Link>
+
+            {/* Call us */}
+            <a href="tel:+919253625099" className="hidden lg:flex items-center" style={{ gap: '0.35rem', color: '#0F172A', textDecoration: 'none', fontSize: '0.8rem', fontWeight: 700 }}>
+              <Phone size={15} style={{ color: '#1E3A8A' }} /> +91 92536 25099
+            </a>
 
             {/* User Menu */}
             {user ? (
@@ -222,29 +150,25 @@ export default function Navbar() {
                     overflow: 'hidden',
                   }}>
                     <Link to="/profile" onClick={() => setDropdownOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem', color: '#ccc', textDecoration: 'none', fontSize: '0.9rem' }}
-                      onMouseEnter={(e) => { e.currentTarget.style.background = '#222'; e.currentTarget.style.color = 'white'; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = '#1E293B'; e.currentTarget.style.color = 'white'; }}
                       onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#ccc'; }}>
                       <User size={15} /> My Profile
                     </Link>
                     <Link to="/my-bookings" onClick={() => setDropdownOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem', color: '#ccc', textDecoration: 'none', fontSize: '0.9rem' }}
-                      onMouseEnter={(e) => { e.currentTarget.style.background = '#222'; e.currentTarget.style.color = 'white'; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = '#1E293B'; e.currentTarget.style.color = 'white'; }}
                       onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#ccc'; }}>
                       <Wrench size={15} /> My Bookings
                     </Link>
-                    <Link to="/wishlist" onClick={() => setDropdownOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem', color: '#ccc', textDecoration: 'none', fontSize: '0.9rem' }}
-                      onMouseEnter={(e) => { e.currentTarget.style.background = '#222'; e.currentTarget.style.color = 'white'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#ccc'; }}>
-                      <Heart size={15} /> Wishlist
-                    </Link>
+                    {/* [GK MOTORS] Wishlist link removed with the marketplace */}
                     {user.role === 'admin' && (
                       <Link to="/admin" onClick={() => setDropdownOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem', color: '#93C5FD', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600 }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = '#222'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = '#1E293B'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
                         <Settings size={15} /> Admin Panel
                       </Link>
                     )}
-                    <div style={{ borderTop: '1px solid #2A2A2A' }}>
-                      <button onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem', color: '#E53935', background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.9rem', width: '100%' }}
+                    <div style={{ borderTop: '1px solid #1E293B' }}>
+                      <button onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem', color: '#EF4444', background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.9rem', width: '100%' }}
                         onMouseEnter={(e) => { e.currentTarget.style.background = '#1f0a0a'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
                         <LogOut size={15} /> Logout
@@ -260,7 +184,6 @@ export default function Navbar() {
               </div>
             )}
 
-
             {/* Mobile hamburger */}
             <button onClick={() => setMobileOpen(!mobileOpen)} className="md:hidden" style={{ color: '#0F172A', background: 'none', border: 'none', cursor: 'pointer', padding: '0.2rem' }}>
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -268,71 +191,43 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Search Bar - Directly Below Navbar Row */}
-        {searchOpen && (
-          <div className="md:hidden" style={{ background: 'transparent', padding: '0.75rem 0', borderTop: '1px solid rgba(0,0,0,0.05)' }}>
-            <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '0.5rem 0.8rem' }}>
-              <Search size={14} style={{ color: '#1E3A8A', flexShrink: 0 }} />
-              <input
-                id="nav-search-input-mobile"
-                type="text"
-                placeholder="Search cars, parts..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{ background: 'none', border: 'none', outline: 'none', color: '#0F172A', flex: 1, fontSize: '0.9rem', fontWeight: 600 }}
-              />
-              <button type="button" onClick={() => { setSearchQuery(''); setSearchOpen(false); }} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}>
-                <X size={16} />
-              </button>
-            </form>
-          </div>
-        )}
-
         {/* Mobile Nav */}
         {mobileOpen && (
           <div style={{ background: '#0F172A', margin: '0 -1rem' }}>
-            <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', padding: '1.5rem 1rem 1rem' }}>
-              {/* Pincode in mobile */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#1E293B', border: '1px solid #334155', borderRadius: '8px', padding: '0.6rem 0.8rem', marginBottom: '1rem' }}>
-                <MapPin size={14} style={{ color: '#93C5FD', flexShrink: 0 }} />
-                <input
-                  type="text"
-                  placeholder="Enter Pincode"
-                  maxLength="6"
-                  value={pincode}
-                  onChange={e => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  style={{ background: 'none', border: 'none', outline: 'none', color: '#FFF', flex: 1, fontSize: '0.9rem' }}
-                />
-                {isDeliverable !== null && (
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: isDeliverable ? '#4CAF50' : '#F87171' }}>
-                    {isDeliverable ? '✓ Available' : '✗ Not Available'}
-                  </span>
-                )}
-              </div>
+            <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', padding: '1.25rem 1rem 1rem' }}>
+              <Link to="/services" onClick={() => setMobileOpen(false)}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
+                  background: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)', color: 'white',
+                  padding: '0.8rem', borderRadius: '12px', textDecoration: 'none',
+                  fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, letterSpacing: '0.08em',
+                  textTransform: 'uppercase', fontSize: '0.9rem', marginBottom: '1rem'
+                }}>
+                <Wrench size={16} /> Book Service Now
+              </Link>
+
               {navLinks.map((link) => (
                 <Link key={link.href} to={link.href} onClick={() => setMobileOpen(false)}
-                  style={{ display: 'block', color: '#E2E8F0', textDecoration: 'none', padding: '0.6rem 0.5rem', fontSize: '0.92rem', fontWeight: 600 }}>
+                  style={{ display: 'block', color: isActive(location.pathname, link.href) ? '#93C5FD' : '#E2E8F0', textDecoration: 'none', padding: '0.6rem 0.5rem', fontSize: '0.92rem', fontWeight: 600 }}>
                   {link.label}
                 </Link>
               ))}
+
+              <a href="tel:+919253625099" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#E2E8F0', textDecoration: 'none', padding: '0.6rem 0.5rem', fontSize: '0.92rem', fontWeight: 600 }}>
+                <Phone size={15} /> +91 92536 25099
+              </a>
+
               {/* Mobile user actions */}
               {user && (
                 <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', marginTop: '0.8rem', paddingTop: '0.8rem' }}>
                   <Link to="/profile" onClick={() => setMobileOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#E2E8F0', textDecoration: 'none', padding: '0.6rem 0.5rem', fontSize: '0.92rem', fontWeight: 600 }}>
                     <User size={15} /> My Profile
                   </Link>
-                  <Link to="/my-bookings" onClick={() => setMobileOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#E2E8F0', textDecoration: 'none', padding: '0.6rem 0.5rem', fontSize: '0.92rem', fontWeight: 600 }}>
-                    <Wrench size={15} /> My Bookings
-                  </Link>
-                  <Link to="/wishlist" onClick={() => setMobileOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#E2E8F0', textDecoration: 'none', padding: '0.6rem 0.5rem', fontSize: '0.92rem', fontWeight: 600 }}>
-                    <Heart size={15} /> Wishlist
-                  </Link>
                   {user.role === 'admin' && (
                     <Link to="/admin" onClick={() => setMobileOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#93C5FD', textDecoration: 'none', padding: '0.6rem 0.5rem', fontSize: '0.92rem', fontWeight: 700 }}>
                       <Settings size={15} /> Admin Panel
                     </Link>
                   )}
-
                   <button onClick={() => { handleLogout(); setMobileOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#EF4444', background: 'none', border: 'none', cursor: 'pointer', padding: '0.6rem 0.5rem', fontSize: '0.92rem', fontWeight: 700, width: '100%' }}>
                     <LogOut size={15} /> Logout
                   </button>
@@ -345,4 +240,3 @@ export default function Navbar() {
     </nav>
   );
 }
-

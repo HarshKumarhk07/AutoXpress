@@ -71,7 +71,7 @@ export default function SpareParts() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
                   <div style={{ width: 30, height: 4, background: '#1E3A8A', borderRadius: '4px' }} />
                   <span style={{ color: '#1E3A8A', fontSize: '0.8rem', fontWeight: 900, letterSpacing: '0.25em', textTransform: 'uppercase', fontFamily: 'Rajdhani, sans-serif' }}>
-                    AutoXpress Spares
+                    GK Motors Spares
                   </span>
                 </div>
                 <h1 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(1.8rem, 4.5vw, 3.5rem)', fontWeight: 950, color: '#0F172A', lineHeight: 1, margin: 0, letterSpacing: '0.05em' }}>

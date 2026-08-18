@@ -348,7 +348,7 @@ export default function PartDetail() {
                 {part.name}
               </h1>
             </div>
-            <div className="text-blue-600 font-extrabold mb-3 tracking-widest text-xs uppercase">{part.brand || 'AutoXpress Genuine'}</div>
+            <div className="text-blue-600 font-extrabold mb-3 tracking-widest text-xs uppercase">{part.brand || 'GK Motors Genuine'}</div>
 
             {/* Ratings Section */}
             <div className="flex items-center gap-2 mb-4">

@@ -50,7 +50,7 @@ export default function About() {
             <span style={{ color: '#93C5FD' }}>CAR OWNERSHIP</span>
           </h1>
           <p style={{ color: '#94A3B8', fontSize: '1.1rem', lineHeight: 1.7, fontWeight: 500 }}>
-            Founded with a passion for automobiles and a vision for convenience, AutoXpress is India's most trusted platform for buying, selling, and servicing luxury cars. We bridge the gap between premium vehicles and discerning drivers.
+            Founded with a passion for automobiles and a vision for convenience, GK Motors is a trusted name in professional car service and repair. Certified technicians, genuine parts and transparent pricing — delivered to your doorstep.
           </p>
         </div>
       </section>
@@ -85,18 +85,18 @@ export default function About() {
                 A JOURNEY DRIVEN BY <span style={{ color: '#1E3A8A' }}>EXCELLENCE</span>
               </h2>
               <p style={{ color: '#555', fontSize: '1.05rem', lineHeight: 1.8, marginBottom: '1.5rem' }}>
-                AutoXpress started as a small garage experiment in 2018. Today, we have transformed into a full-stack automotive ecosystem. Whether you're looking for a high-performance luxury sedan or a certified pre-owned SUV, we ensure a transparent and premium experience at every step.
+                GK Motors started as a small garage in 2018. Today we run a full-service workshop network with factory-trained technicians and modern diagnostics. From a routine periodic service to a full engine rebuild, we keep the process transparent and the pricing upfront at every step.
               </p>
               <div className="journey-subgrid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                 <div style={{ background: '#FFF', padding: '1.5rem', borderRadius: '16px', border: '1px solid #EEE', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
                   <Zap size={22} style={{ color: '#1E3A8A', marginBottom: '0.8rem' }} />
-                  <h4 style={{ color: '#111', fontWeight: 800 }}>Fast Valuation</h4>
-                  <p style={{ color: '#777', fontSize: '0.85rem' }}>Selling your car? Get an AI-driven quote in seconds.</p>
+                  <h4 style={{ color: '#111', fontWeight: 800 }}>Fast Turnaround</h4>
+                  <p style={{ color: '#777', fontSize: '0.85rem' }}>Most routine services completed and returned the same day.</p>
                 </div>
                 <div style={{ background: '#FFF', padding: '1.5rem', borderRadius: '16px', border: '1px solid #EEE', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
                   <Shield size={22} style={{ color: '#1E3A8A', marginBottom: '0.8rem' }} />
                   <h4 style={{ color: '#111', fontWeight: 800 }}>Certified Quality</h4>
-                  <p style={{ color: '#777', fontSize: '0.85rem' }}>Every car undergoes a rigorous 150-point inspection.</p>
+                  <p style={{ color: '#777', fontSize: '0.85rem' }}>Every service ends with a 40-point health check report.</p>
                 </div>
               </div>
             </div>
@@ -104,7 +104,7 @@ export default function About() {
               <div style={{ position: 'absolute', inset: '-10px', border: '2px solid #1E3A8A', borderRadius: '24px', zIndex: 0 }} />
               <img 
                 src="https://images.unsplash.com/photo-1625047509248-ec889cbff17f?q=80&w=800&auto=format&fit=crop" 
-                alt="AutoXpress Workshop" 
+                alt="GK Motors Workshop" 
                 style={{ width: '100%', height: '100%', borderRadius: '20px', objectFit: 'cover', position: 'relative', zIndex: 1, boxShadow: '0 20px 40px rgba(0,0,0,0.1)' }} 
               />
             </div>
@@ -121,8 +121,8 @@ export default function About() {
           </div>
           <div className="values-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
             {[
-              { title: 'Transparency', icon: Shield, desc: 'No hidden costs, no fake promises. Just honest deals and certified vehicles at fair market prices.', num: '01', bg: 'https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=400&auto=format&fit=crop' },
-              { title: 'Innovation', icon: Zap, desc: 'Using cutting-edge technology to make doorstep servicing and instant car valuation a reality for every owner.', num: '02', bg: 'https://images.unsplash.com/photo-1518987048-93e29699e79a?q=80&w=400&auto=format&fit=crop' },
+              { title: 'Transparency', icon: Shield, desc: 'No hidden costs, no surprise line items. You approve the estimate before we touch a single bolt.', num: '01', bg: 'https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=400&auto=format&fit=crop' },
+              { title: 'Innovation', icon: Zap, desc: 'Modern diagnostics, live job tracking and digital service records — doorstep servicing done properly.', num: '02', bg: 'https://images.unsplash.com/photo-1518987048-93e29699e79a?q=80&w=400&auto=format&fit=crop' },
               { title: 'Customer First', icon: Heart, desc: 'From pickup to delivery, your convenience is our highest priority. Premium service, every single time.', num: '03', bg: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=400&auto=format&fit=crop' },
             ].map((value, i) => (
               <div key={i} style={{ 

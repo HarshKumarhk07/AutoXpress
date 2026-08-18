@@ -50,7 +50,7 @@ export default function Services() {
       await new Promise((resolve, reject) => {
         const rzp = new window.Razorpay({
           key: rzpKey, amount: rzpOrder.amount, currency: rzpOrder.currency || 'INR',
-          name: 'AutoXpress', description: `Service: ${selectedService.label}`,
+          name: 'GK Motors', description: `Service: ${selectedService.label}`,
           order_id: rzpOrder.id,
           prefill: { name: user.name, email: user.email, contact: user.phone || '' },
           theme: { color: '#1E3A8A' },
