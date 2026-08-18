@@ -5,7 +5,7 @@ import {
   Disc, Settings, Shield, Award, Car, CheckCircle, Clock, Star, Phone,
   Calendar, Users, MapPin
 } from 'lucide-react';
-import { getActiveServiceTypes } from '../api/serviceApi';
+import { getServiceCategories } from '../api/serviceApi';
 import heroCar from '../assets/hero-car-premium.png';
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -17,18 +17,18 @@ import heroCar from '../assets/hero-car-premium.png';
    fallbacks below when a matching `value` exists.
    ═══════════════════════════════════════════════════════════════════════════ */
 const SERVICE_CATEGORIES = [
-  { value: 'periodic_service',     label: 'Periodic Service',    icon: Wrench,     price: 'From ₹2,999', desc: 'Scheduled maintenance, 40+ point check' },
-  { value: 'car_wash',             label: 'Car Wash',            icon: Sparkles,   price: 'From ₹499',   desc: 'Foam wash, interior clean & wax polish' },
-  { value: 'ac_service',           label: 'AC Service',          icon: Zap,            price: 'From ₹1,499', desc: 'Gas recharge, filter clean & cooling check' },
-  { value: 'denting_painting',     label: 'Denting & Painting',  icon: PaintBucket,price: 'From ₹2,499', desc: 'Precision body work & factory-finish paint' },
-  { value: 'oil_change',           label: 'Oil Change',          icon: Droplets,   price: 'From ₹1,999', desc: 'Synthetic oil, filter & fluid top-up' },
-  { value: 'wheel_alignment',      label: 'Wheel Alignment',     icon: CircleDot,  price: 'From ₹999',   desc: '3D alignment, balancing & tyre inspection' },
-  { value: 'battery_replacement',  label: 'Battery Service',     icon: Battery,    price: 'From ₹3,999', desc: 'Multi-brand battery check & installation' },
-  { value: 'tyre_replacement',     label: 'Tyre Replacement',    icon: Disc,       price: 'From ₹4,499', desc: 'Premium tyre fitting & nitrogen inflation' },
-  { value: 'engine_repair',        label: 'Engine Repair',       icon: Settings,   price: 'From ₹4,999', desc: 'Advanced diagnostics & precision tuning' },
-  { value: 'brake_service',        label: 'Brake Service',       icon: Shield,      price: 'From ₹1,799', desc: 'Pad & disc replacement, brake fluid flush' },
-  { value: 'car_detailing',        label: 'Detailing & Coating', icon: Award,      price: 'From ₹5,999', desc: 'Ceramic coating, paint correction & polish' },
-  { value: 'pickup_drop',          label: 'Pickup & Drop',       icon: Car,        price: 'Free',        desc: 'Safe doorstep valet for every service' },
+  { id: 1,  label: 'Car Service',           icon: Wrench,     desc: 'Periodic maintenance & oil change' },
+  { id: 2,  label: 'AC Service & Repair',   icon: Zap,        desc: 'AC gas refill, cooling check' },
+  { id: 3,  label: 'Batteries',             icon: Battery,    desc: 'Battery replacement & testing' },
+  { id: 4,  label: 'Tyre & Wheel Care',     icon: CircleDot,  desc: 'Tyre rotation, alignment, balancing' },
+  { id: 5,  label: 'Denting & Painting',    icon: PaintBucket,desc: 'Dent removal & premium painting' },
+  { id: 6,  label: 'Detailing Service',     icon: Award,      desc: 'Interior & exterior deep cleaning' },
+  { id: 7,  label: 'Car Spa & Cleaning',    icon: Droplets,   desc: 'Washing, waxing & polishing' },
+  { id: 8,  label: 'Car Inspection',        icon: CheckCircle,desc: 'Comprehensive vehicle checkup' },
+  { id: 9,  label: 'Windshield & Light',    icon: Sparkles,   desc: 'Glass repair & headlight restoration' },
+  { id: 10, label: 'Suspension & Fitments', icon: Settings,   desc: 'Suspension repair & accessories' },
+  { id: 11, label: 'Clutch & Body Parts',   icon: Disc,       desc: 'Clutch replacement & body repair' },
+  { id: 12, label: 'Insurance Claims',      icon: Shield,     desc: 'Insurance claim assistance' },
 ];
 
 const TRUST_INDICATORS = [
@@ -61,18 +61,21 @@ const TESTIMONIALS = [
 ];
 
 export default function Home() {
-  const [serviceTypes, setServiceTypes] = useState([]);
+  const [packages, setPackages] = useState([]);
 
   useEffect(() => {
-    getActiveServiceTypes()
-      .then(({ data }) => setServiceTypes(data.serviceTypes || []))
-      .catch(() => { });
+    getServiceCategories()
+      .then(({ data }) => setPackages(data.categories || []))
+      .catch((err) => console.error('[Home.getServiceCategories]', err));
   }, []);
 
-  // Merge admin-managed service types over the static fallbacks (matched on `value`)
+  // Show each category's cheapest live package as its "from" price. Falls back
+  // to no price until the catalogue is seeded.
   const categories = SERVICE_CATEGORIES.map((cat) => {
-    const live = serviceTypes.find((t) => t.value === cat.value);
-    return live ? { ...cat, label: live.label || cat.label, price: live.price || cat.price, desc: live.desc || cat.desc } : cat;
+    const mine = packages.filter((p) => p.categoryId === cat.id && p.basePrice > 0);
+    if (!mine.length) return { ...cat, price: null };
+    const cheapest = Math.min(...mine.map((p) => p.basePrice));
+    return { ...cat, price: `From ₹${cheapest.toLocaleString('en-IN')}` };
   });
 
   return (
@@ -204,10 +207,10 @@ export default function Home() {
           </div>
 
           <div className="gk-cat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '1.25rem' }}>
-            {categories.map(({ value, label, icon: Icon, price, desc }) => (
+            {categories.map(({ id, label, icon: Icon, price, desc }) => (
               <Link
-                key={value}
-                to={`/services?type=${value}`}
+                key={id}
+                to={`/services?category=${id}`}
                 className="gk-cat-card"
                 style={{
                   background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '20px',
@@ -232,7 +235,7 @@ export default function Home() {
                 <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.25rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.35rem', letterSpacing: '0.01em' }}>{label}</h3>
                 <p style={{ color: '#64748B', fontSize: '0.85rem', lineHeight: 1.55, fontWeight: 500, marginBottom: '0.9rem', minHeight: '2.6rem' }}>{desc}</p>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#1E3A8A', fontWeight: 900, fontSize: '0.9rem', fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.03em' }}>{price}</span>
+                  <span style={{ color: price ? '#1E3A8A' : '#94A3B8', fontWeight: 900, fontSize: '0.9rem', fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.03em' }}>{price || 'View packages'}</span>
                   <ArrowRight size={16} style={{ color: '#1E3A8A' }} />
                 </div>
               </Link>
