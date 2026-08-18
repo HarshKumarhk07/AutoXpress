@@ -89,10 +89,10 @@ export default function ServiceSelector({ category, packages = [], selectedCar }
   return (
     <div>
       <div style={{ marginBottom: '1.5rem' }}>
-        <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.8rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.3rem' }}>
+        <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.4rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.25rem' }}>
           {category.name}
         </h2>
-        <p style={{ color: '#64748B', fontSize: '0.9rem', fontWeight: 500 }}>
+        <p style={{ color: '#64748B', fontSize: '0.8rem', fontWeight: 500 }}>
           Prices shown for your {selectedCar?.brand} {selectedCar?.model} ({selectedCar?.year}).
         </p>
       </div>
@@ -107,7 +107,7 @@ export default function ServiceSelector({ category, packages = [], selectedCar }
         </div>
       )}
 
-      <div style={{ display: 'grid', gap: '1rem' }}>
+      <div style={{ display: 'grid', gap: '0.7rem' }}>
         {sorted.map((pkg) => {
           const price = getServicePrice(pkg, selectedCar);
           const unavailable = price === null;
@@ -120,7 +120,7 @@ export default function ServiceSelector({ category, packages = [], selectedCar }
               style={{
                 background: unavailable ? '#F8FAFC' : '#FFF',
                 border: `1.5px solid ${inCart ? '#1E3A8A' : '#E2E8F0'}`,
-                borderRadius: '16px', padding: '1.25rem 1.4rem',
+                borderRadius: '13px', padding: '0.95rem 1.1rem',
                 display: 'flex', flexWrap: 'wrap', gap: '1rem',
                 alignItems: 'center', justifyContent: 'space-between',
                 opacity: unavailable ? 0.72 : 1,
@@ -130,20 +130,20 @@ export default function ServiceSelector({ category, packages = [], selectedCar }
             >
               <div style={{ flex: '1 1 260px', minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '0.35rem' }}>
-                  <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.15rem', color: '#0F172A' }}>
+                  <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1rem', color: '#0F172A' }}>
                     {pkg.label}
                   </h3>
                   {tierLabel && (
                     <span style={{
                       background: '#EBF0FF', color: '#1E3A8A', borderRadius: '999px',
-                      padding: '0.15rem 0.6rem', fontSize: '0.65rem', fontWeight: 900,
+                      padding: '0.1rem 0.5rem', fontSize: '0.6rem', fontWeight: 900,
                       textTransform: 'uppercase', letterSpacing: '0.08em',
                     }}>
                       {tierLabel}
                     </span>
                   )}
                 </div>
-                <p style={{ color: '#64748B', fontSize: '0.85rem', lineHeight: 1.55, fontWeight: 500 }}>
+                <p style={{ color: '#64748B', fontSize: '0.76rem', lineHeight: 1.5, fontWeight: 500 }}>
                   {pkg.desc}
                 </p>
               </div>
@@ -155,7 +155,7 @@ export default function ServiceSelector({ category, packages = [], selectedCar }
                       Price on request
                     </span>
                   ) : (
-                    <span style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.45rem', fontWeight: 950, color: '#0F172A', letterSpacing: '-0.01em' }}>
+                    <span style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.2rem', fontWeight: 900, color: '#0F172A', letterSpacing: '-0.01em' }}>
                       ₹{price.toLocaleString('en-IN')}
                     </span>
                   )}
@@ -168,8 +168,8 @@ export default function ServiceSelector({ category, packages = [], selectedCar }
                     display: 'flex', alignItems: 'center', gap: '0.4rem',
                     background: inCart ? '#DCFCE7' : unavailable ? '#E2E8F0' : 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)',
                     color: inCart ? '#166534' : unavailable ? '#94A3B8' : '#FFF',
-                    border: 'none', borderRadius: '10px', padding: '0.65rem 1.1rem',
-                    fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.82rem',
+                    border: 'none', borderRadius: '9px', padding: '0.5rem 0.9rem',
+                    fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.74rem',
                     letterSpacing: '0.06em', textTransform: 'uppercase',
                     cursor: unavailable || inCart ? 'not-allowed' : 'pointer',
                     whiteSpace: 'nowrap', transition: 'all 0.2s',

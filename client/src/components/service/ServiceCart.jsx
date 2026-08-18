@@ -11,14 +11,14 @@ export default function ServiceCart({ onCheckout, onChangeCar, checkoutDisabled 
   return (
     <aside
       style={{
-        background: '#FFF', border: '1.5px solid #E2E8F0', borderRadius: '18px',
-        padding: '1.25rem', position: 'sticky', top: '5rem',
+        background: '#FFF', border: '1.5px solid #E2E8F0', borderRadius: '14px',
+        padding: '1rem', position: 'sticky', top: '5rem',
         boxShadow: '0 8px 28px rgba(15, 23, 42, 0.05)', alignSelf: 'flex-start',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
         <ShoppingCart size={17} style={{ color: '#1E3A8A' }} />
-        <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.15rem', color: '#0F172A', letterSpacing: '0.02em' }}>
+        <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1rem', color: '#0F172A', letterSpacing: '0.02em' }}>
           Your Booking
         </h3>
       </div>
@@ -32,7 +32,7 @@ export default function ServiceCart({ onCheckout, onChangeCar, checkoutDisabled 
               : <CarIcon size={18} style={{ color: '#1E3A8A' }} />}
           </div>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div style={{ fontWeight: 800, fontSize: '0.8rem', color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {car.brand} {car.model}
             </div>
             <div style={{ color: '#64748B', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -61,12 +61,12 @@ export default function ServiceCart({ onCheckout, onChangeCar, checkoutDisabled 
           {services.map((s) => (
             <div key={s.serviceId} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', padding: '0.7rem 0', borderBottom: '1px solid #F1F5F9' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#0F172A', lineHeight: 1.3 }}>{s.name}</div>
+                <div style={{ fontWeight: 800, fontSize: '0.78rem', color: '#0F172A', lineHeight: 1.3 }}>{s.name}</div>
                 <div style={{ color: '#94A3B8', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '0.15rem' }}>
                   {s.category}
                 </div>
               </div>
-              <div style={{ fontWeight: 900, fontSize: '0.88rem', color: '#0F172A', whiteSpace: 'nowrap', fontFamily: 'Rajdhani, sans-serif' }}>
+              <div style={{ fontWeight: 900, fontSize: '0.8rem', color: '#0F172A', whiteSpace: 'nowrap', fontFamily: 'Rajdhani, sans-serif' }}>
                 ₹{Number(s.price).toLocaleString('en-IN')}
               </div>
               <button
@@ -83,10 +83,10 @@ export default function ServiceCart({ onCheckout, onChangeCar, checkoutDisabled 
 
       {/* Total */}
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', paddingTop: '0.85rem', borderTop: '2px solid #0F172A', marginBottom: '1rem' }}>
-        <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <span style={{ fontSize: '0.7rem', fontWeight: 900, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.09em' }}>
           Total
         </span>
-        <span style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.6rem', fontWeight: 950, color: '#0F172A', letterSpacing: '-0.02em' }}>
+        <span style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.35rem', fontWeight: 900, color: '#0F172A', letterSpacing: '-0.02em' }}>
           ₹{Number(totalAmount).toLocaleString('en-IN')}
         </span>
       </div>
@@ -98,8 +98,8 @@ export default function ServiceCart({ onCheckout, onChangeCar, checkoutDisabled 
           width: '100%',
           background: empty || checkoutDisabled ? '#E2E8F0' : 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)',
           color: empty || checkoutDisabled ? '#94A3B8' : '#FFF',
-          border: 'none', borderRadius: '12px', padding: '0.9rem',
-          fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, fontSize: '0.92rem',
+          border: 'none', borderRadius: '10px', padding: '0.72rem',
+          fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.82rem',
           letterSpacing: '0.09em', textTransform: 'uppercase',
           cursor: empty || checkoutDisabled ? 'not-allowed' : 'pointer',
           transition: 'all 0.2s',

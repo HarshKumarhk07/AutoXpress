@@ -130,28 +130,28 @@ export default function Services() {
           .gk-svc-cart { width: 100% !important; }
         }
         @media (max-width: 640px) {
-          .gk-svc-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.75rem !important; }
-          .gk-svc-head h1 { font-size: 2rem !important; }
+          .gk-svc-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.6rem !important; }
+          .gk-svc-head h1 { font-size: 1.45rem !important; }
         }
       `}</style>
 
       {/* Header */}
-      <div className="gk-svc-head" style={{ background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', padding: '3rem 0 3.5rem' }}>
+      <div className="gk-svc-head" style={{ background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', padding: '2rem 0 2.4rem' }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 1.5rem' }}>
-          <h1 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(2rem, 4vw, 2.8rem)', fontWeight: 950, color: '#FFF', letterSpacing: '-0.01em', marginBottom: '0.5rem' }}>
+          <h1 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(1.5rem, 3vw, 2.1rem)', fontWeight: 900, color: '#FFF', letterSpacing: '-0.01em', marginBottom: '0.35rem' }}>
             Book a Service
           </h1>
-          <p style={{ color: '#CBD5E1', fontSize: '1rem', fontWeight: 500 }}>
+          <p style={{ color: '#94A3B8', fontSize: '0.85rem', fontWeight: 500 }}>
             Pick what your car needs, choose a slot, and we'll take it from there.
           </p>
         </div>
       </div>
 
-      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '2rem 1.5rem 4rem' }}>
+      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '1.5rem 1.5rem 3rem' }}>
         {loadError && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', background: '#FEF2F2', border: '1.5px solid #FECACA', borderRadius: '14px', padding: '1rem 1.25rem', marginBottom: '1.5rem' }}>
-            <AlertCircle size={18} style={{ color: '#EF4444', flexShrink: 0 }} />
-            <span style={{ color: '#991B1B', fontSize: '0.88rem', fontWeight: 600, flex: 1 }}>{loadError}</span>
+            <AlertCircle size={16} style={{ color: '#EF4444', flexShrink: 0 }} />
+            <span style={{ color: '#991B1B', fontSize: '0.8rem', fontWeight: 600, flex: 1 }}>{loadError}</span>
             <button onClick={fetchCatalogue} style={{ background: '#EF4444', color: '#FFF', border: 'none', borderRadius: '8px', padding: '0.45rem 1rem', fontWeight: 800, fontSize: '0.8rem', cursor: 'pointer' }}>
               Retry
             </button>
@@ -165,14 +165,14 @@ export default function Services() {
               <LoadingSpinner size="lg" text="Loading services..." />
             ) : step === 1 ? (
               <>
-                <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.8rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.3rem' }}>
+                <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.4rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.25rem' }}>
                   What does your car need?
                 </h2>
-                <p style={{ color: '#64748B', fontSize: '0.9rem', fontWeight: 500, marginBottom: '1.75rem' }}>
+                <p style={{ color: '#64748B', fontSize: '0.8rem', fontWeight: 500, marginBottom: '1.35rem' }}>
                   Choose a category to see packages and transparent pricing.
                 </p>
 
-                <div className="gk-svc-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: '1rem' }}>
+                <div className="gk-svc-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '0.8rem' }}>
                   {serviceCategories.map((cat) => {
                     const Icon = cat.icon;
                     const count = (packagesByCategory.get(cat.id) || []).length;
@@ -182,10 +182,10 @@ export default function Services() {
                         onClick={() => openCategory(cat)}
                         style={{
                           background: '#FFF', border: '1px solid #E2E8F0', borderRadius: '12px',
-                          padding: '1.4rem 1.2rem', textAlign: 'left', cursor: 'pointer',
+                          padding: '1.05rem 0.95rem', textAlign: 'left', cursor: 'pointer',
                           transition: 'all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)',
                           boxShadow: '0 2px 10px rgba(15,23,42,0.03)',
-                          display: 'flex', flexDirection: 'column', gap: '0.85rem',
+                          display: 'flex', flexDirection: 'column', gap: '0.6rem',
                         }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'translateY(-4px)';
@@ -198,22 +198,22 @@ export default function Services() {
                           e.currentTarget.style.boxShadow = '0 2px 10px rgba(15,23,42,0.03)';
                         }}
                       >
-                        <div style={{ width: 50, height: 50, borderRadius: '50%', background: '#EBF0FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <Icon size={22} style={{ color: '#1E3A8A' }} />
+                        <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#EBF0FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <Icon size={18} style={{ color: '#1E3A8A' }} />
                         </div>
                         <div>
-                          <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.1rem', color: '#0F172A', lineHeight: 1.25, marginBottom: '0.25rem' }}>
+                          <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.95rem', color: '#0F172A', lineHeight: 1.25, marginBottom: '0.2rem' }}>
                             {cat.name}
                           </h3>
-                          <p style={{ color: '#64748B', fontSize: '0.8rem', fontWeight: 500, lineHeight: 1.5 }}>
+                          <p style={{ color: '#64748B', fontSize: '0.72rem', fontWeight: 500, lineHeight: 1.45 }}>
                             {cat.description}
                           </p>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
-                          <span style={{ color: '#94A3B8', fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                          <span style={{ color: '#94A3B8', fontSize: '0.64rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                             {count > 0 ? `${count} package${count > 1 ? 's' : ''}` : 'Coming soon'}
                           </span>
-                          <ArrowRight size={15} style={{ color: '#1E3A8A' }} />
+                          <ArrowRight size={13} style={{ color: '#1E3A8A' }} />
                         </div>
                       </button>
                     );
@@ -224,9 +224,9 @@ export default function Services() {
               <>
                 <button
                   onClick={backToCategories}
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: '#FFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '0.55rem 1rem', color: '#0F172A', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer', marginBottom: '1.5rem' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: '#FFF', border: '1px solid #E2E8F0', borderRadius: '9px', padding: '0.45rem 0.9rem', color: '#0F172A', fontWeight: 800, fontSize: '0.75rem', cursor: 'pointer', marginBottom: '1.2rem' }}
                 >
-                  <ChevronLeft size={15} /> Back to Categories
+                  <ChevronLeft size={13} /> Back to Categories
                 </button>
 
                 {needsCar ? (
@@ -244,7 +244,7 @@ export default function Services() {
 
           {/* ── cart sidebar: only once a car is chosen ── */}
           {car && !changingCar && (
-            <div className="gk-svc-cart" style={{ width: '350px', flexShrink: 0 }}>
+            <div className="gk-svc-cart" style={{ width: '300px', flexShrink: 0 }}>
               <ServiceCart
                 onCheckout={handleCheckout}
                 onChangeCar={() => { setChangingCar(true); setStep(2); }}

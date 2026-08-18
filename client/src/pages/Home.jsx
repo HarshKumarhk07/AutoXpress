@@ -82,22 +82,22 @@ export default function Home() {
     <div style={{ minHeight: '100vh', background: '#FFFFFF' }}>
       <style>{`
         @media (max-width: 768px) {
-          .gk-hero { padding: 3rem 0 3.5rem !important; min-height: auto !important; }
-          .gk-hero h1 { font-size: 2.1rem !important; }
-          .gk-hero-sub { font-size: 1rem !important; }
+          .gk-hero { padding: 2.25rem 0 2.75rem !important; min-height: auto !important; }
+          .gk-hero h1 { font-size: 1.75rem !important; }
+          .gk-hero-sub { font-size: 0.85rem !important; }
           .gk-hero-img { display: none !important; }
           .gk-hero-grid { grid-template-columns: 1fr !important; gap: 2rem !important; }
           .gk-cta-row { flex-direction: column !important; align-items: stretch !important; }
           .gk-cta-row > a { justify-content: center !important; }
           .gk-trust-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.75rem !important; }
-          .gk-section { padding: 3rem 0 !important; }
-          .gk-section h2 { font-size: 2rem !important; }
+          .gk-section { padding: 2.25rem 0 !important; }
+          .gk-section h2 { font-size: 1.65rem !important; }
           .gk-cat-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.75rem !important; }
-          .gk-cat-card { padding: 1.1rem 0.9rem !important; }
+          .gk-cat-card { padding: 0.85rem 0.7rem !important; }
           .gk-steps-grid { grid-template-columns: 1fr !important; }
           .gk-stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
           .testimonial-section { padding: 2.5rem 0 !important; }
-          .testimonial-section h2 { font-size: 2.2rem !important; }
+          .testimonial-section h2 { font-size: 1.65rem !important; }
           .testimonial-track { gap: 2rem; padding: 1.5rem 0; }
         }
       `}</style>
@@ -108,7 +108,7 @@ export default function Home() {
         style={{
           position: 'relative', overflow: 'hidden',
           background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)',
-          padding: '5rem 0 6rem',
+          padding: '3.5rem 0 4.25rem',
         }}
       >
         {/* Ambient glow */}
@@ -119,35 +119,35 @@ export default function Home() {
           <div className="gk-hero-grid" style={{ display: 'grid', gridTemplateColumns: '1.05fr 0.95fr', gap: '3rem', alignItems: 'center' }}>
             {/* LEFT */}
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(147, 197, 253, 0.12)', border: '1px solid rgba(147, 197, 253, 0.28)', borderRadius: '999px', padding: '0.4rem 1rem', marginBottom: '1.5rem' }}>
-                <Sparkles size={14} style={{ color: '#93C5FD' }} />
-                <span style={{ color: '#93C5FD', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.15em', textTransform: 'uppercase', fontFamily: 'Rajdhani, sans-serif' }}>GK Motors</span>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(147, 197, 253, 0.12)', border: '1px solid rgba(147, 197, 253, 0.28)', borderRadius: '999px', padding: '0.3rem 1rem', marginBottom: '1.25rem' }}>
+                <Sparkles size={13} style={{ color: '#93C5FD' }} />
+                <span style={{ color: '#93C5FD', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', fontFamily: 'Rajdhani, sans-serif' }}>GK Motors</span>
               </div>
 
-              <h1 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(2.4rem, 5vw, 4rem)', fontWeight: 950, color: '#FFFFFF', lineHeight: 1.05, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
+              <h1 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(2rem, 4.5vw, 3.5rem)', fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: '1rem' }}>
                 Professional Car<br />Service &amp; <span style={{ color: '#93C5FD' }}>Repair</span>
               </h1>
 
-              <p className="gk-hero-sub" style={{ color: '#CBD5E1', fontSize: '1.15rem', fontWeight: 500, lineHeight: 1.7, maxWidth: '520px', marginBottom: '2rem' }}>
+              <p className="gk-hero-sub" style={{ color: '#94A3B8', fontSize: '0.92rem', fontWeight: 500, lineHeight: 1.7, maxWidth: '440px', marginBottom: '1.8rem' }}>
                 Expert technicians, genuine parts, doorstep service. Book online in under two
                 minutes and track your car every step of the way.
               </p>
 
-              <div className="gk-cta-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '2.75rem' }}>
+              <div className="gk-cta-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '2rem' }}>
                 <Link
                   to="/services"
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: '0.6rem',
                     background: '#FFFFFF', color: '#0F172A',
-                    padding: '1rem 2.2rem', borderRadius: '14px', textDecoration: 'none',
-                    fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, fontSize: '1rem',
-                    letterSpacing: '0.08em', textTransform: 'uppercase',
-                    boxShadow: '0 15px 40px rgba(0,0,0,0.25)', transition: 'all 0.3s',
+                    padding: '0.7rem 1.8rem', borderRadius: '8px', textDecoration: 'none',
+                    fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.85rem',
+                    letterSpacing: '0.06em', textTransform: 'uppercase',
+                    boxShadow: '0 4px 20px rgba(0,0,0,0.25)', transition: 'all 0.25s',
                   }}
                   onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
                 >
-                  <Wrench size={18} /> Book Service Now
+                  <Wrench size={16} /> Book Service Now
                 </Link>
 
                 <a
@@ -155,26 +155,26 @@ export default function Home() {
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: '0.6rem',
                     background: 'transparent', color: '#FFFFFF',
-                    padding: '1rem 2.2rem', borderRadius: '14px', textDecoration: 'none',
-                    border: '2px solid rgba(255,255,255,0.35)',
-                    fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1rem',
-                    letterSpacing: '0.08em', textTransform: 'uppercase', transition: 'all 0.3s',
+                    padding: '0.7rem 1.8rem', borderRadius: '8px', textDecoration: 'none',
+                    border: '1.5px solid rgba(255,255,255,0.2)',
+                    fontFamily: 'Rajdhani, sans-serif', fontWeight: 700, fontSize: '0.85rem',
+                    letterSpacing: '0.06em', textTransform: 'uppercase', transition: 'all 0.25s',
                   }}
                   onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#FFFFFF'; e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.35)'; e.currentTarget.style.background = 'transparent'; }}
                 >
-                  View Services <ArrowRight size={18} />
+                  View Services <ArrowRight size={16} />
                 </a>
               </div>
 
               {/* Trust indicators */}
-              <div className="gk-trust-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem' }}>
+              <div className="gk-trust-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.75rem' }}>
                 {TRUST_INDICATORS.map(({ icon: Icon, title }) => (
                   <div key={title} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <div style={{ width: 34, height: 34, borderRadius: '10px', background: 'rgba(147, 197, 253, 0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <Icon size={16} style={{ color: '#93C5FD' }} />
+                    <div style={{ width: 28, height: 28, borderRadius: '8px', background: 'rgba(147, 197, 253, 0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <Icon size={13} style={{ color: '#93C5FD' }} />
                     </div>
-                    <span style={{ color: '#E2E8F0', fontSize: '0.82rem', fontWeight: 700, lineHeight: 1.25 }}>{title}</span>
+                    <span style={{ color: '#E2E8F0', fontSize: '0.72rem', fontWeight: 700, lineHeight: 1.25 }}>{title}</span>
                   </div>
                 ))}
               </div>
@@ -193,28 +193,28 @@ export default function Home() {
       </section>
 
       {/* ════════════════════ SERVICE CATEGORIES ════════════════════ */}
-      <section id="services" className="gk-section" style={{ background: '#F8FAFC', padding: '5.5rem 0' }}>
+      <section id="services" className="gk-section" style={{ background: '#F8FAFC', padding: '4rem 0' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <p style={{ color: '#1E3A8A', fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.3em', textTransform: 'uppercase', marginBottom: '0.9rem' }}>What We Do</p>
-            <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '3rem', fontWeight: 900, color: '#0F172A', lineHeight: 1.05 }}>
+          <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
+            <p style={{ color: '#1E3A8A', fontWeight: 800, fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase', marginBottom: '0.7rem' }}>What We Do</p>
+            <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '2.2rem', fontWeight: 900, color: '#0F172A', lineHeight: 1.05 }}>
               Our <span style={{ color: '#1E3A8A' }}>Services</span>
             </h2>
-            <p style={{ color: '#64748B', fontSize: '1.05rem', fontWeight: 500, maxWidth: '560px', margin: '1rem auto 0' }}>
+            <p style={{ color: '#64748B', fontSize: '0.88rem', fontWeight: 500, maxWidth: '520px', margin: '0.75rem auto 0' }}>
               Twelve categories covering everything your car needs — each with upfront pricing and free pickup and drop.
             </p>
-            <div style={{ width: 60, height: 4, background: '#1E3A8A', margin: '1.5rem auto 0', borderRadius: '2px' }} />
+            <div style={{ width: 50, height: 3, background: '#1E3A8A', margin: '1.1rem auto 0', borderRadius: '2px' }} />
           </div>
 
-          <div className="gk-cat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '1.25rem' }}>
+          <div className="gk-cat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))', gap: '0.85rem' }}>
             {categories.map(({ id, label, icon: Icon, price, desc }) => (
               <Link
                 key={id}
                 to={`/services?category=${id}`}
                 className="gk-cat-card"
                 style={{
-                  background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '20px',
-                  padding: '1.6rem 1.4rem', textDecoration: 'none', display: 'block',
+                  background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px',
+                  padding: '1.1rem 1rem', textDecoration: 'none', display: 'block',
                   transition: 'all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)',
                   boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
                 }}
@@ -229,14 +229,14 @@ export default function Home() {
                   e.currentTarget.style.boxShadow = '0 4px 16px rgba(15, 23, 42, 0.03)';
                 }}
               >
-                <div style={{ width: 48, height: 48, borderRadius: '14px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-                  <Icon size={22} style={{ color: '#FFFFFF' }} />
+                <div style={{ width: 38, height: 38, borderRadius: '11px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.65rem' }}>
+                  <Icon size={18} style={{ color: '#FFFFFF' }} />
                 </div>
-                <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.25rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.35rem', letterSpacing: '0.01em' }}>{label}</h3>
-                <p style={{ color: '#64748B', fontSize: '0.85rem', lineHeight: 1.55, fontWeight: 500, marginBottom: '0.9rem', minHeight: '2.6rem' }}>{desc}</p>
+                <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '0.98rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.25rem', letterSpacing: '0.01em' }}>{label}</h3>
+                <p style={{ color: '#64748B', fontSize: '0.74rem', lineHeight: 1.5, fontWeight: 500, marginBottom: '0.65rem', minHeight: '2.2rem' }}>{desc}</p>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ color: price ? '#1E3A8A' : '#94A3B8', fontWeight: 900, fontSize: '0.9rem', fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.03em' }}>{price || 'View packages'}</span>
-                  <ArrowRight size={16} style={{ color: '#1E3A8A' }} />
+                  <span style={{ color: price ? '#1E3A8A' : '#94A3B8', fontWeight: 900, fontSize: '0.8rem', fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.03em' }}>{price || 'View packages'}</span>
+                  <ArrowRight size={14} style={{ color: '#1E3A8A' }} />
                 </div>
               </Link>
             ))}
@@ -245,25 +245,25 @@ export default function Home() {
       </section>
 
       {/* ════════════════════ HOW IT WORKS ════════════════════ */}
-      <section className="gk-section" style={{ background: '#FFFFFF', padding: '5.5rem 0' }}>
+      <section className="gk-section" style={{ background: '#FFFFFF', padding: '4rem 0' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <p style={{ color: '#1E3A8A', fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.3em', textTransform: 'uppercase', marginBottom: '0.9rem' }}>Simple Process</p>
-            <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '3rem', fontWeight: 900, color: '#0F172A', lineHeight: 1.05 }}>
+          <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
+            <p style={{ color: '#1E3A8A', fontWeight: 800, fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase', marginBottom: '0.7rem' }}>Simple Process</p>
+            <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '2.2rem', fontWeight: 900, color: '#0F172A', lineHeight: 1.05 }}>
               How It <span style={{ color: '#1E3A8A' }}>Works</span>
             </h2>
-            <div style={{ width: 60, height: 4, background: '#1E3A8A', margin: '1.5rem auto 0', borderRadius: '2px' }} />
+            <div style={{ width: 50, height: 3, background: '#1E3A8A', margin: '1.1rem auto 0', borderRadius: '2px' }} />
           </div>
 
-          <div className="gk-steps-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1.5rem' }}>
+          <div className="gk-steps-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '0.85rem' }}>
             {HOW_IT_WORKS.map(({ step, icon: Icon, title, desc }) => (
-              <div key={step} style={{ position: 'relative', background: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '20px', padding: '2rem 1.5rem', overflow: 'hidden' }}>
-                <span style={{ position: 'absolute', top: '0.5rem', right: '1rem', fontFamily: 'Rajdhani, sans-serif', fontSize: '4rem', fontWeight: 950, color: 'rgba(30, 58, 138, 0.06)', lineHeight: 1 }}>{step}</span>
-                <div style={{ width: 52, height: 52, borderRadius: '14px', background: '#FFFFFF', border: '1.5px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.1rem', position: 'relative' }}>
-                  <Icon size={22} style={{ color: '#1E3A8A' }} />
+              <div key={step} style={{ position: 'relative', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '1.3rem 1.1rem', overflow: 'hidden' }}>
+                <span style={{ position: 'absolute', top: '0.35rem', right: '0.7rem', fontFamily: 'Rajdhani, sans-serif', fontSize: '2.6rem', fontWeight: 950, color: 'rgba(30, 58, 138, 0.06)', lineHeight: 1 }}>{step}</span>
+                <div style={{ width: 40, height: 40, borderRadius: '11px', background: '#FFFFFF', border: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.75rem', position: 'relative' }}>
+                  <Icon size={18} style={{ color: '#1E3A8A' }} />
                 </div>
-                <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.3rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.5rem' }}>{title}</h3>
-                <p style={{ color: '#64748B', fontSize: '0.9rem', lineHeight: 1.6, fontWeight: 500 }}>{desc}</p>
+                <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.35rem' }}>{title}</h3>
+                <p style={{ color: '#64748B', fontSize: '0.76rem', lineHeight: 1.55, fontWeight: 500 }}>{desc}</p>
               </div>
             ))}
           </div>
@@ -271,16 +271,16 @@ export default function Home() {
       </section>
 
       {/* ════════════════════ STATS ════════════════════ */}
-      <section style={{ background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', padding: '4rem 0' }}>
+      <section style={{ background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', padding: '2.75rem 0' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="gk-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '2rem' }}>
+          <div className="gk-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1.2rem' }}>
             {STATS.map(({ value, label, icon: Icon }) => (
               <div key={label} style={{ textAlign: 'center' }}>
-                <div style={{ width: 48, height: 48, borderRadius: '14px', background: 'rgba(147, 197, 253, 0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.9rem' }}>
-                  <Icon size={20} style={{ color: '#93C5FD' }} />
+                <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(147, 197, 253, 0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.6rem' }}>
+                  <Icon size={16} style={{ color: '#93C5FD' }} />
                 </div>
-                <div style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '2.6rem', fontWeight: 950, color: '#FFFFFF', lineHeight: 1, letterSpacing: '-0.02em' }}>{value}</div>
-                <div style={{ color: '#94A3B8', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em', marginTop: '0.5rem' }}>{label}</div>
+                <div style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.75rem', fontWeight: 900, color: '#FFFFFF', lineHeight: 1, letterSpacing: '-0.02em' }}>{value}</div>
+                <div style={{ color: '#94A3B8', fontSize: '0.62rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: '0.35rem' }}>{label}</div>
               </div>
             ))}
           </div>
@@ -288,24 +288,24 @@ export default function Home() {
       </section>
 
       {/* ════════════════════ WHY GK MOTORS ════════════════════ */}
-      <section className="gk-section" style={{ background: '#FFFFFF', padding: '5.5rem 0' }}>
+      <section className="gk-section" style={{ background: '#FFFFFF', padding: '4rem 0' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <p style={{ color: '#1E3A8A', fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.3em', textTransform: 'uppercase', marginBottom: '0.9rem' }}>Why Us</p>
-            <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '3rem', fontWeight: 900, color: '#0F172A', lineHeight: 1.05 }}>
+          <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
+            <p style={{ color: '#1E3A8A', fontWeight: 800, fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase', marginBottom: '0.7rem' }}>Why Us</p>
+            <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '2.2rem', fontWeight: 900, color: '#0F172A', lineHeight: 1.05 }}>
               Why <span style={{ color: '#1E3A8A' }}>GK Motors?</span>
             </h2>
-            <div style={{ width: 60, height: 4, background: '#1E3A8A', margin: '1.5rem auto 0', borderRadius: '2px' }} />
+            <div style={{ width: 50, height: 3, background: '#1E3A8A', margin: '1.1rem auto 0', borderRadius: '2px' }} />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '0.85rem' }}>
             {TRUST_INDICATORS.map(({ icon: Icon, title, desc }) => (
-              <div key={title} style={{ background: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '20px', padding: '2rem 1.5rem', textAlign: 'center' }}>
-                <div style={{ width: 56, height: 56, borderRadius: '16px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.2rem' }}>
-                  <Icon size={24} style={{ color: '#FFFFFF' }} />
+              <div key={title} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '14px', padding: '1.3rem 1.1rem', textAlign: 'center' }}>
+                <div style={{ width: 42, height: 42, borderRadius: '12px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.8rem' }}>
+                  <Icon size={19} style={{ color: '#FFFFFF' }} />
                 </div>
-                <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.3rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.6rem' }}>{title}</h3>
-                <p style={{ color: '#64748B', fontSize: '0.9rem', lineHeight: 1.65, fontWeight: 500 }}>{desc}</p>
+                <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.4rem' }}>{title}</h3>
+                <p style={{ color: '#64748B', fontSize: '0.76rem', lineHeight: 1.55, fontWeight: 500 }}>{desc}</p>
               </div>
             ))}
           </div>
@@ -316,11 +316,11 @@ export default function Home() {
       <section className="testimonial-section" style={{ background: '#F8FAFC', padding: '4rem 0', overflow: 'hidden' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <p style={{ color: '#1E3A8A', fontWeight: 800, fontSize: '0.9rem', letterSpacing: '0.3em', textTransform: 'uppercase', marginBottom: '1rem' }}>Testimonials</p>
-            <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '3.2rem', fontWeight: 900, color: '#0F172A', lineHeight: 1 }}>
+            <p style={{ color: '#1E3A8A', fontWeight: 800, fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase', marginBottom: '0.7rem' }}>Testimonials</p>
+            <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '2.2rem', fontWeight: 900, color: '#0F172A', lineHeight: 1 }}>
               What Our <span style={{ color: '#1E3A8A' }}>Clients</span> Say
             </h2>
-            <div style={{ width: 60, height: 4, background: '#1E3A8A', margin: '1.5rem auto 0', borderRadius: '2px' }} />
+            <div style={{ width: 50, height: 3, background: '#1E3A8A', margin: '1.1rem auto 0', borderRadius: '2px' }} />
           </div>
 
           <style>{`
@@ -370,13 +370,13 @@ export default function Home() {
       </section>
 
       {/* ════════════════════ CTA BANNER ════════════════════ */}
-      <section style={{ position: 'relative', background: 'linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%)', padding: '5rem 0', overflow: 'hidden' }}>
+      <section style={{ position: 'relative', background: 'linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%)', padding: '3.5rem 0', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: '-40%', right: '5%', width: '480px', height: '480px', background: 'radial-gradient(circle, rgba(147,197,253,0.16) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style={{ position: 'relative', zIndex: 2, textAlign: 'center' }}>
-          <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(2rem, 5vw, 3.2rem)', fontWeight: 950, color: '#FFFFFF', lineHeight: 1.1, marginBottom: '1rem' }}>
+          <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(1.6rem, 4vw, 2.4rem)', fontWeight: 900, color: '#FFFFFF', lineHeight: 1.1, marginBottom: '0.8rem' }}>
             Your car deserves better care
           </h2>
-          <p style={{ color: '#CBD5E1', fontSize: '1.1rem', fontWeight: 500, maxWidth: '560px', margin: '0 auto 2.25rem', lineHeight: 1.7 }}>
+          <p style={{ color: '#94A3B8', fontSize: '0.9rem', fontWeight: 500, maxWidth: '520px', margin: '0 auto 1.6rem', lineHeight: 1.7 }}>
             Book a service in under two minutes. Free pickup and drop, transparent pricing,
             and a 12-month warranty on everything we touch.
           </p>
@@ -385,29 +385,29 @@ export default function Home() {
               to="/services"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '0.6rem',
-                background: '#FFFFFF', color: '#0F172A', padding: '1rem 2.4rem',
-                borderRadius: '14px', textDecoration: 'none', fontFamily: 'Rajdhani, sans-serif',
-                fontWeight: 950, fontSize: '1rem', letterSpacing: '0.08em', textTransform: 'uppercase',
-                boxShadow: '0 15px 40px rgba(0,0,0,0.25)', transition: 'all 0.3s',
+                background: '#FFFFFF', color: '#0F172A', padding: '0.7rem 1.8rem',
+                borderRadius: '8px', textDecoration: 'none', fontFamily: 'Rajdhani, sans-serif',
+                fontWeight: 900, fontSize: '0.85rem', letterSpacing: '0.06em', textTransform: 'uppercase',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.25)', transition: 'all 0.25s',
               }}
               onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
             >
-              <Wrench size={18} /> Book Service Now
+              <Wrench size={16} /> Book Service Now
             </Link>
             <a
               href="tel:+919253625099"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '0.6rem',
-                background: 'transparent', color: '#FFFFFF', padding: '1rem 2.4rem',
-                borderRadius: '14px', textDecoration: 'none', border: '2px solid rgba(255,255,255,0.35)',
-                fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1rem',
-                letterSpacing: '0.08em', textTransform: 'uppercase', transition: 'all 0.3s',
+                background: 'transparent', color: '#FFFFFF', padding: '0.7rem 1.8rem',
+                borderRadius: '8px', textDecoration: 'none', border: '1.5px solid rgba(255,255,255,0.2)',
+                fontFamily: 'Rajdhani, sans-serif', fontWeight: 700, fontSize: '0.85rem',
+                letterSpacing: '0.06em', textTransform: 'uppercase', transition: 'all 0.25s',
               }}
               onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#FFFFFF'; e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.35)'; e.currentTarget.style.background = 'transparent'; }}
             >
-              <Phone size={18} /> Call Us
+              <Phone size={16} /> Call Us
             </a>
           </div>
         </div>

@@ -136,14 +136,14 @@ export default function CarSelector({ onSelect, selectedCar }) {
   };
 
   const inputStyle = (hasError) => ({
-    width: '100%', padding: '0.7rem 0.9rem', borderRadius: '10px',
+    width: '100%', padding: '0.55rem 0.75rem', borderRadius: '9px',
     border: `1.5px solid ${hasError ? '#EF4444' : '#E2E8F0'}`,
-    fontSize: '0.9rem', fontWeight: 600, color: '#0F172A',
+    fontSize: '0.82rem', fontWeight: 600, color: '#0F172A',
     outline: 'none', background: '#FFF',
   });
   const labelStyle = {
-    display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#64748B',
-    textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.4rem',
+    display: 'block', fontSize: '0.68rem', fontWeight: 800, color: '#64748B',
+    textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.3rem',
   };
   const errorStyle = { color: '#EF4444', fontSize: '0.75rem', fontWeight: 700, marginTop: '0.3rem' };
 
@@ -152,10 +152,10 @@ export default function CarSelector({ onSelect, selectedCar }) {
   return (
     <div>
       <div style={{ marginBottom: '1.5rem' }}>
-        <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.8rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.3rem' }}>
+        <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.4rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.25rem' }}>
           Select Your Car
         </h2>
-        <p style={{ color: '#64748B', fontSize: '0.9rem', fontWeight: 500 }}>
+        <p style={{ color: '#64748B', fontSize: '0.8rem', fontWeight: 500 }}>
           Pricing depends on your car, so pick it first.
         </p>
       </div>
@@ -202,7 +202,7 @@ export default function CarSelector({ onSelect, selectedCar }) {
 
       {/* Car grid */}
       {filtered.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' }}>
           {filtered.map((car) => {
             const isSelected = selectedCar && !selectedCar.isManualEntry && String(selectedCar.carId) === String(car._id);
             return (
@@ -224,15 +224,15 @@ export default function CarSelector({ onSelect, selectedCar }) {
                     <Check size={14} style={{ color: '#FFF' }} />
                   </div>
                 )}
-                <div style={{ height: '100px', background: '#F1F5F9' }}>
+                <div style={{ height: '80px', background: '#F1F5F9' }}>
                   <CarThumb car={car} />
                 </div>
-                <div style={{ padding: '0.75rem 0.9rem' }}>
-                  <div style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1rem', color: '#0F172A', lineHeight: 1.2 }}>
+                <div style={{ padding: '0.6rem 0.7rem' }}>
+                  <div style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.88rem', color: '#0F172A', lineHeight: 1.2 }}>
                     {car.brand}
                   </div>
-                  <div style={{ color: '#475569', fontSize: '0.82rem', fontWeight: 600 }}>{car.model}</div>
-                  <div style={{ color: '#94A3B8', fontSize: '0.72rem', fontWeight: 700, marginTop: '0.25rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <div style={{ color: '#475569', fontSize: '0.74rem', fontWeight: 600 }}>{car.model}</div>
+                  <div style={{ color: '#94A3B8', fontSize: '0.64rem', fontWeight: 700, marginTop: '0.2rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     {car.year} · {car.fuelType}
                   </div>
                 </div>
@@ -259,8 +259,8 @@ export default function CarSelector({ onSelect, selectedCar }) {
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
             width: '100%', background: '#FFF', border: '1.5px dashed #1E3A8A',
-            color: '#1E3A8A', borderRadius: '14px', padding: '1rem',
-            fontWeight: 800, fontSize: '0.9rem', cursor: 'pointer', transition: 'all 0.2s',
+            color: '#1E3A8A', borderRadius: '11px', padding: '0.75rem',
+            fontWeight: 800, fontSize: '0.8rem', cursor: 'pointer', transition: 'all 0.2s',
           }}
           onMouseEnter={(e) => { e.currentTarget.style.background = '#EBF0FF'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = '#FFF'; }}
@@ -268,9 +268,9 @@ export default function CarSelector({ onSelect, selectedCar }) {
           <Plus size={16} /> My car is not listed — enter details manually
         </button>
       ) : (
-        <form onSubmit={submitManual} style={{ background: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '16px', padding: '1.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-            <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.2rem', color: '#0F172A' }}>
+        <form onSubmit={submitManual} style={{ background: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '14px', padding: '1.15rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+            <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.02rem', color: '#0F172A' }}>
               Enter Your Car Details
             </h3>
             <button type="button" onClick={() => { setManualOpen(false); setErrors({}); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94A3B8', display: 'flex' }}>
@@ -278,7 +278,7 @@ export default function CarSelector({ onSelect, selectedCar }) {
             </button>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '0.75rem' }}>
             <div>
               <label style={labelStyle}>Brand *</label>
               <input type="text" value={form.brand} maxLength={50}
@@ -322,8 +322,8 @@ export default function CarSelector({ onSelect, selectedCar }) {
           <button type="submit" style={{
             marginTop: '1.25rem', width: '100%',
             background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)',
-            color: '#FFF', border: 'none', borderRadius: '12px', padding: '0.9rem',
-            fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.95rem',
+            color: '#FFF', border: 'none', borderRadius: '10px', padding: '0.7rem',
+            fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.85rem',
             letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer',
           }}>
             Use This Car

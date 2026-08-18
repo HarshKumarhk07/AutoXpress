@@ -325,13 +325,13 @@ export default function CheckoutModal({ open, onClose }) {
   ];
 
   const inputStyle = (hasError) => ({
-    width: '100%', padding: '0.7rem 0.9rem', borderRadius: '10px',
+    width: '100%', padding: '0.55rem 0.75rem', borderRadius: '9px',
     border: `1.5px solid ${hasError ? '#EF4444' : '#E2E8F0'}`,
-    fontSize: '0.9rem', fontWeight: 600, color: '#0F172A', outline: 'none', background: '#FFF',
+    fontSize: '0.82rem', fontWeight: 600, color: '#0F172A', outline: 'none', background: '#FFF',
   });
   const labelStyle = {
-    display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#64748B',
-    textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.35rem',
+    display: 'block', fontSize: '0.66rem', fontWeight: 800, color: '#64748B',
+    textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.3rem',
   };
   const errStyle = { color: '#EF4444', fontSize: '0.72rem', fontWeight: 700, marginTop: '0.25rem' };
 
@@ -344,10 +344,10 @@ export default function CheckoutModal({ open, onClose }) {
         justifyContent: 'center', padding: '1rem', overflowY: 'auto',
       }}
     >
-      <div style={{ background: '#FFF', borderRadius: '20px', width: '100%', maxWidth: '620px', maxHeight: '92vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ background: '#FFF', borderRadius: '20px', width: '100%', maxWidth: '560px', maxHeight: '92vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Header */}
-        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, fontSize: '1.35rem', color: '#0F172A' }}>
+        <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.15rem', color: '#0F172A' }}>
             Complete Your Booking
           </h2>
           <button onClick={onClose} disabled={paying} style={{ background: 'none', border: 'none', cursor: paying ? 'not-allowed' : 'pointer', color: '#94A3B8', display: 'flex' }}>
@@ -379,7 +379,7 @@ export default function CheckoutModal({ open, onClose }) {
         </div>
 
         {/* Body */}
-        <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
+        <div style={{ padding: '1.25rem', overflowY: 'auto', flex: 1 }}>
           {/* ── STEP 1 ── */}
           {step === 1 && (
             <div>
@@ -394,7 +394,7 @@ export default function CheckoutModal({ open, onClose }) {
               {slotsLoading ? (
                 <div style={{ padding: '1.5rem 0' }}><Loader size={20} style={{ color: '#1E3A8A' }} /></div>
               ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(105px, 1fr))', gap: '0.6rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: '0.5rem' }}>
                   {slots.map(({ time, available }) => {
                     const sel = scheduledTime === time;
                     return (
@@ -403,11 +403,11 @@ export default function CheckoutModal({ open, onClose }) {
                         onClick={() => available && setScheduledTime(time)}
                         disabled={!available}
                         style={{
-                          padding: '0.65rem 0.4rem', borderRadius: '10px',
+                          padding: '0.5rem 0.35rem', borderRadius: '9px',
                           border: `1.5px solid ${sel ? '#1E3A8A' : available ? '#E2E8F0' : '#F1F5F9'}`,
                           background: sel ? '#1E3A8A' : available ? '#FFF' : '#F8FAFC',
                           color: sel ? '#FFF' : available ? '#0F172A' : '#CBD5E1',
-                          fontWeight: 800, fontSize: '0.82rem',
+                          fontWeight: 800, fontSize: '0.74rem',
                           cursor: available ? 'pointer' : 'not-allowed',
                           textDecoration: available ? 'none' : 'line-through',
                           transition: 'all 0.15s',
@@ -562,7 +562,7 @@ export default function CheckoutModal({ open, onClose }) {
                 ))}
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid #0F172A', marginTop: '0.7rem', paddingTop: '0.7rem' }}>
                   <span style={{ fontWeight: 900, fontSize: '0.8rem', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Total</span>
-                  <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, fontSize: '1.4rem', color: '#0F172A' }}>
+                  <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.2rem', color: '#0F172A' }}>
                     ₹{Number(totalAmount).toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -592,9 +592,9 @@ export default function CheckoutModal({ open, onClose }) {
                 style={{
                   width: '100%',
                   background: paying ? '#94A3B8' : 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)',
-                  color: '#FFF', border: 'none', borderRadius: '12px', padding: '1rem',
-                  fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, fontSize: '0.95rem',
-                  letterSpacing: '0.08em', textTransform: 'uppercase',
+                  color: '#FFF', border: 'none', borderRadius: '10px', padding: '0.8rem',
+                  fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.85rem',
+                  letterSpacing: '0.07em', textTransform: 'uppercase',
                   cursor: paying ? 'wait' : 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
                 }}

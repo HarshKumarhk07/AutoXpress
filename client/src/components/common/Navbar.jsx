@@ -69,9 +69,9 @@ export default function Navbar() {
                 to={link.href}
                 style={{
                   color: isActive(location.pathname, link.href) ? '#1E3A8A' : '#475569',
-                  padding: '0.4rem 0.7rem',
+                  padding: '0.4rem 0.6rem',
                   borderRadius: '6px',
-                  fontSize: '0.86rem',
+                  fontSize: '0.82rem',
                   fontWeight: 600,
                   textDecoration: 'none',
                   transition: 'all 0.2s',
@@ -96,7 +96,7 @@ export default function Navbar() {
                 alignItems: 'center', gap: '0.4rem',
                 background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)',
                 color: 'white', padding: '0.45rem 1rem', borderRadius: '10px',
-                fontSize: '0.78rem', fontWeight: 800, textDecoration: 'none',
+                fontSize: '0.72rem', fontWeight: 800, textDecoration: 'none',
                 fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.06em',
                 textTransform: 'uppercase', whiteSpace: 'nowrap',
                 boxShadow: '0 4px 14px rgba(30, 58, 138, 0.25)', transition: 'all 0.2s'
