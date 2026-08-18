@@ -19,7 +19,13 @@ API.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('bikeservice_token');
       localStorage.removeItem('bikeservice_user');
-      window.location.href = '/login';
+      // Carry the page they were on so login can send them back. The service
+      // cart lives in its own localStorage key and is deliberately preserved.
+      const here = window.location.pathname + window.location.search;
+      const target = here && here !== '/login'
+        ? `/login?redirect=${encodeURIComponent(here)}`
+        : '/login';
+      if (window.location.pathname !== '/login') window.location.href = target;
     }
     return Promise.reject(error);
   }

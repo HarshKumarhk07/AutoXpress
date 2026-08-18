@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -8,6 +8,9 @@ import { useState } from 'react';
 export default function Register() {
   const { register: registerUser, loading } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rawRedirect = searchParams.get('redirect') || '/';
+  const redirectTo = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
   const [showPass, setShowPass] = useState(false);
   const { register, handleSubmit, watch, formState: { errors } } = useForm();
 
@@ -15,7 +18,7 @@ export default function Register() {
     try {
       await registerUser(data);
       toast.success('Account created! Welcome');
-      navigate('/');
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       toast.error(err.message);
     }
@@ -100,7 +103,7 @@ export default function Register() {
  
         <p className="signin-text" style={{ textAlign: 'center', color: '#64748B', marginTop: '1.2rem', fontSize: '0.9rem', fontWeight: 600 }}>
           Already have an account?{' '}
-          <Link to="/login" style={{ color: '#1E3A8A', textDecoration: 'none', fontWeight: 800 }}>Sign in</Link>
+          <Link to={redirectTo !== '/' ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login"} style={{ color: '#1E3A8A', textDecoration: 'none', fontWeight: 800 }}>Sign in</Link>
         </p>
       </div>
     </div>

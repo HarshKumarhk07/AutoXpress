@@ -50,3 +50,15 @@ export const getAdminBrands = () => API.get('/admin/brands-list');
 export const createBrand = (data) => API.post('/admin/brands', data, { headers: { 'Content-Type': 'multipart/form-data' } });
 export const deleteBrand = (id) => API.delete(`/admin/brands/${id}`);
 
+// ── GK Motors: service cars ──
+export const getAdminServiceCars = () => API.get('/service-cars/admin');
+export const createAdminServiceCar = (formData) =>
+  API.post('/service-cars', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const updateAdminServiceCar = (id, formData) =>
+  API.put(`/service-cars/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const deleteAdminServiceCar = (id) => API.delete(`/service-cars/${id}`);
+
+// ── GK Motors: service packages (ServiceType docs) ──
+// Multipart variant so a category image can be attached.
+export const updateServiceTypeMultipart = (id, formData) =>
+  API.put(`/admin/service-types/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
