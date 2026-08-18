@@ -183,18 +183,88 @@ const getActiveServiceTypes = asyncHandler(async (req, res) => {
   res.json({ success: true, serviceTypes: types });
 });
 
+// Numeric/boolean fields arrive as strings when the request is multipart.
+const coerceServiceTypeBody = (body, file) => {
+  const out = { ...body };
+  if (out.basePrice !== undefined && out.basePrice !== '') {
+    const n = Number(out.basePrice);
+    if (!Number.isNaN(n) && n >= 0) out.basePrice = n; else delete out.basePrice;
+  } else {
+    delete out.basePrice;
+  }
+  if (out.categoryId !== undefined && out.categoryId !== '') {
+    const n = Number(out.categoryId);
+    if (!Number.isNaN(n)) out.categoryId = n; else delete out.categoryId;
+  }
+  if (out.order !== undefined && out.order !== '') {
+    const n = Number(out.order);
+    if (!Number.isNaN(n)) out.order = n; else delete out.order;
+  }
+  if (out.isActive !== undefined) out.isActive = out.isActive === true || out.isActive === 'true';
+  if (file) out.image = toUrl(file);
+  return out;
+};
+
 const createServiceType = asyncHandler(async (req, res) => {
-  const type = await ServiceType.create(req.body);
+  const type = await ServiceType.create(coerceServiceTypeBody(req.body, req.file));
   res.status(201).json({ success: true, serviceType: type });
 });
 
 const updateServiceType = asyncHandler(async (req, res) => {
-  const type = await ServiceType.findByIdAndUpdate(req.params.id, req.body, { new: true });
+  const type = await ServiceType.findByIdAndUpdate(
+    req.params.id,
+    coerceServiceTypeBody(req.body, req.file),
+    { new: true, runValidators: true }
+  );
   if (!type) { res.status(404); throw new Error('Service type not found'); }
   res.json({ success: true, serviceType: type });
 });
 
+// Update the basePrice of many packages in one request.
+// Body: { updates: [{ id, basePrice }] }
+const bulkUpdateServiceTypePrices = asyncHandler(async (req, res) => {
+  const { updates } = req.body;
+  if (!Array.isArray(updates) || !updates.length) {
+    res.status(400);
+    throw new Error('No price updates supplied');
+  }
+  const clean = updates
+    .map((u) => ({ id: u.id, basePrice: Number(u.basePrice) }))
+    .filter((u) => u.id && Number.isFinite(u.basePrice) && u.basePrice >= 0);
+
+  if (!clean.length) {
+    res.status(400);
+    throw new Error('No valid price updates supplied');
+  }
+
+  await Promise.all(clean.map((u) => ServiceType.findByIdAndUpdate(
+    u.id,
+    { basePrice: u.basePrice, price: `From \u20b9${u.basePrice.toLocaleString('en-IN')}` },
+    { new: true }
+  )));
+
+  const serviceTypes = await ServiceType.find().sort({ categoryId: 1, order: 1 });
+  res.json({ success: true, updated: clean.length, serviceTypes });
+});
+
 const deleteServiceType = asyncHandler(async (req, res) => {
+  const type = await ServiceType.findById(req.params.id);
+  if (!type) { res.status(404); throw new Error('Service type not found'); }
+
+  // A package referenced by past bookings is deactivated rather than removed,
+  // so booking history keeps rendering.
+  const ServiceBooking = require('../models/ServiceBooking');
+  const inUse = await ServiceBooking.countDocuments({ 'services.serviceType': type._id });
+  if (inUse > 0) {
+    type.isActive = false;
+    await type.save();
+    return res.json({
+      success: true,
+      deactivated: true,
+      message: `In use by ${inUse} booking(s) — deactivated instead of deleted.`,
+    });
+  }
+
   await ServiceType.findByIdAndDelete(req.params.id);
   res.json({ success: true, message: 'Service type deleted' });
 });
@@ -204,5 +274,6 @@ module.exports = {
   createCategory, getCategories, deleteCategory,
   createBrand, getBrandsList, deleteBrand,
   getAllEnquiries, updateEnquiry,
-  getServiceTypes, getActiveServiceTypes, createServiceType, updateServiceType, deleteServiceType
+  getServiceTypes, getActiveServiceTypes, createServiceType, updateServiceType,
+  bulkUpdateServiceTypePrices, deleteServiceType
 };

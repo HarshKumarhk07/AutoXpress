@@ -5,7 +5,8 @@ const {
   createCategory, getCategories, deleteCategory,
   createBrand, getBrandsList, deleteBrand,
   getAllEnquiries, updateEnquiry,
-  getServiceTypes, getActiveServiceTypes, createServiceType, updateServiceType, deleteServiceType
+  getServiceTypes, getActiveServiceTypes, createServiceType, updateServiceType,
+  bulkUpdateServiceTypePrices, deleteServiceType
 } = require('../controllers/adminController');
 const { protect } = require('../middleware/auth');
 const { adminOnly } = require('../middleware/admin');
@@ -34,8 +35,10 @@ router.put('/enquiries/:id', updateEnquiry);
 
 // Service Types (admin CRUD)
 router.get('/service-types', getServiceTypes);
-router.post('/service-types', createServiceType);
-router.put('/service-types/:id', updateServiceType);
+// Bulk price update must be declared before '/service-types/:id'.
+router.put('/service-types/bulk-prices', bulkUpdateServiceTypePrices);
+router.post('/service-types', uploadCategoryMedia.single('image'), createServiceType);
+router.put('/service-types/:id', uploadCategoryMedia.single('image'), updateServiceType);
 router.delete('/service-types/:id', deleteServiceType);
 
 // Brands
