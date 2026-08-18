@@ -10,6 +10,7 @@ import { useServiceCart } from '../context/CartContext';
 import { getServiceCategories } from '../api/serviceApi';
 import { reportApiError } from '../api/apiError';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import CategoryIcon, { categoryImageFrom } from '../components/service/CategoryIcon';
 import CarSelector from '../components/service/CarSelector';
 import ServiceSelector from '../components/service/ServiceSelector';
 import ServiceCart from '../components/service/ServiceCart';
@@ -22,18 +23,18 @@ import CheckoutModal from '../components/service/CheckoutModal';
  * icons/copy here and the bookable packages in the database.
  */
 const serviceCategories = [
-  { id: 1, name: 'Car Service', icon: Wrench, description: 'Periodic maintenance & oil change' },
-  { id: 2, name: 'AC Service & Repair', icon: Wind, description: 'AC gas refill, cooling check' },
-  { id: 3, name: 'Batteries', icon: Battery, description: 'Battery replacement & testing' },
-  { id: 4, name: 'Tyre & Wheel Care', icon: CircleDot, description: 'Tyre rotation, alignment, balancing' },
-  { id: 5, name: 'Denting & Painting', icon: Paintbrush, description: 'Dent removal & premium painting' },
-  { id: 6, name: 'Detailing Service', icon: Sparkles, description: 'Interior & exterior deep cleaning' },
-  { id: 7, name: 'Car Spa & Cleaning', icon: Droplets, description: 'Washing, waxing & polishing' },
-  { id: 8, name: 'Car Inspection', icon: Search, description: 'Comprehensive vehicle checkup' },
-  { id: 9, name: 'Windshield & Light', icon: Sun, description: 'Glass repair & headlight restoration' },
-  { id: 10, name: 'Suspension & Fitments', icon: Settings, description: 'Suspension repair & accessories' },
-  { id: 11, name: 'Clutch & Body Parts', icon: Cog, description: 'Clutch replacement & body repair' },
-  { id: 12, name: 'Insurance Claims', icon: Shield, description: 'Insurance claim assistance' },
+  { id: 1, slug: 'car-service', name: 'Car Service', icon: Wrench, description: 'Periodic maintenance & oil change' },
+  { id: 2, slug: 'ac-service', name: 'AC Service & Repair', icon: Wind, description: 'AC gas refill, cooling check' },
+  { id: 3, slug: 'batteries', name: 'Batteries', icon: Battery, description: 'Battery replacement & testing' },
+  { id: 4, slug: 'tyres-wheel-care', name: 'Tyre & Wheel Care', icon: CircleDot, description: 'Tyre rotation, alignment, balancing' },
+  { id: 5, slug: 'denting-painting', name: 'Denting & Painting', icon: Paintbrush, description: 'Dent removal & premium painting' },
+  { id: 6, slug: 'detailing-service', name: 'Detailing Service', icon: Sparkles, description: 'Interior & exterior deep cleaning' },
+  { id: 7, slug: 'car-spa-cleaning', name: 'Car Spa & Cleaning', icon: Droplets, description: 'Washing, waxing & polishing' },
+  { id: 8, slug: 'car-inspections', name: 'Car Inspection', icon: Search, description: 'Comprehensive vehicle checkup' },
+  { id: 9, slug: 'windshields-lights', name: 'Windshield & Light', icon: Sun, description: 'Glass repair & headlight restoration' },
+  { id: 10, slug: 'suspension-fitments', name: 'Suspension & Fitments', icon: Settings, description: 'Suspension repair & accessories' },
+  { id: 11, slug: 'clutch-body-parts', name: 'Clutch & Body Parts', icon: Cog, description: 'Clutch replacement & body repair' },
+  { id: 12, slug: 'insurance-claims', name: 'Insurance Claims', icon: Shield, description: 'Insurance claim assistance' },
 ];
 
 export default function Services() {
@@ -174,8 +175,8 @@ export default function Services() {
 
                 <div className="gk-svc-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '0.8rem' }}>
                   {serviceCategories.map((cat) => {
-                    const Icon = cat.icon;
-                    const count = (packagesByCategory.get(cat.id) || []).length;
+                    const catPackages = packagesByCategory.get(cat.id) || [];
+                    const count = catPackages.length;
                     return (
                       <button
                         key={cat.id}
@@ -198,9 +199,13 @@ export default function Services() {
                           e.currentTarget.style.boxShadow = '0 2px 10px rgba(15,23,42,0.03)';
                         }}
                       >
-                        <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#EBF0FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <Icon size={18} style={{ color: '#1E3A8A' }} />
-                        </div>
+                        <CategoryIcon
+                          slug={cat.slug}
+                          image={categoryImageFrom(catPackages)}
+                          icon={cat.icon}
+                          size={44}
+                          iconSize={19}
+                        />
                         <div>
                           <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.95rem', color: '#0F172A', lineHeight: 1.25, marginBottom: '0.2rem' }}>
                             {cat.name}

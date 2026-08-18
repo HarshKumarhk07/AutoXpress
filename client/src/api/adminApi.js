@@ -62,3 +62,8 @@ export const deleteAdminServiceCar = (id) => API.delete(`/service-cars/${id}`);
 // Multipart variant so a category image can be attached.
 export const updateServiceTypeMultipart = (id, formData) =>
   API.put(`/admin/service-types/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+
+// One image for a whole category (applied to every package inside it).
+// Pass an empty FormData to clear it and fall back to the shipped illustration.
+export const setCategoryImage = (categoryId, formData) =>
+  API.put(`/admin/service-types/category-image/${categoryId}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });

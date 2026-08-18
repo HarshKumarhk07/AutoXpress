@@ -247,6 +247,39 @@ const bulkUpdateServiceTypePrices = asyncHandler(async (req, res) => {
   res.json({ success: true, updated: clean.length, serviceTypes });
 });
 
+// Apply one uploaded image to every package in a category, so the category
+// grid on the site has a single piece of artwork to show.
+// @route PUT /api/admin/service-types/category-image/:categoryId
+const setCategoryImage = asyncHandler(async (req, res) => {
+  const categoryId = Number(req.params.categoryId);
+  if (!Number.isFinite(categoryId)) {
+    res.status(400);
+    throw new Error('A valid category id is required');
+  }
+
+  const count = await ServiceType.countDocuments({ categoryId });
+  if (count === 0) {
+    res.status(404);
+    throw new Error('That category has no service packages yet. Seed them first.');
+  }
+
+  // No file means "clear the artwork and fall back to the shipped illustration".
+  const image = req.file ? toUrl(req.file) : null;
+  await ServiceType.updateMany({ categoryId }, { $set: { image } });
+
+  const serviceTypes = await ServiceType.find().sort({ categoryId: 1, order: 1 });
+  res.json({
+    success: true,
+    categoryId,
+    image,
+    updated: count,
+    message: image
+      ? `Image applied to ${count} package(s) in this category`
+      : `Image cleared — the category falls back to its built-in illustration`,
+    serviceTypes,
+  });
+});
+
 const deleteServiceType = asyncHandler(async (req, res) => {
   const type = await ServiceType.findById(req.params.id);
   if (!type) { res.status(404); throw new Error('Service type not found'); }
@@ -275,5 +308,5 @@ module.exports = {
   createBrand, getBrandsList, deleteBrand,
   getAllEnquiries, updateEnquiry,
   getServiceTypes, getActiveServiceTypes, createServiceType, updateServiceType,
-  bulkUpdateServiceTypePrices, deleteServiceType
+  bulkUpdateServiceTypePrices, setCategoryImage, deleteServiceType
 };

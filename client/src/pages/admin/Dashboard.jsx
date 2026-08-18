@@ -3260,12 +3260,18 @@ const LiveTrackingTab = ({ targetId, onClearTarget }) => {
    Category ids/names mirror server/src/seeds/seedServicePackages.js.
    ══════════════════════════════════════════════════════════════════════════ */
 const GK_CATEGORIES = [
-  { id: 1, name: 'Car Service' }, { id: 2, name: 'AC Service & Repair' },
-  { id: 3, name: 'Batteries' }, { id: 4, name: 'Tyre & Wheel Care' },
-  { id: 5, name: 'Denting & Painting' }, { id: 6, name: 'Detailing Service' },
-  { id: 7, name: 'Car Spa & Cleaning' }, { id: 8, name: 'Car Inspection' },
-  { id: 9, name: 'Windshield & Light' }, { id: 10, name: 'Suspension & Fitments' },
-  { id: 11, name: 'Clutch & Body Parts' }, { id: 12, name: 'Insurance Claims' },
+  { id: 1, slug: 'car-service', name: 'Car Service' },
+  { id: 2, slug: 'ac-service', name: 'AC Service & Repair' },
+  { id: 3, slug: 'batteries', name: 'Batteries' },
+  { id: 4, slug: 'tyres-wheel-care', name: 'Tyre & Wheel Care' },
+  { id: 5, slug: 'denting-painting', name: 'Denting & Painting' },
+  { id: 6, slug: 'detailing-service', name: 'Detailing Service' },
+  { id: 7, slug: 'car-spa-cleaning', name: 'Car Spa & Cleaning' },
+  { id: 8, slug: 'car-inspections', name: 'Car Inspection' },
+  { id: 9, slug: 'windshields-lights', name: 'Windshield & Light' },
+  { id: 10, slug: 'suspension-fitments', name: 'Suspension & Fitments' },
+  { id: 11, slug: 'clutch-body-parts', name: 'Clutch & Body Parts' },
+  { id: 12, slug: 'insurance-claims', name: 'Insurance Claims' },
 ];
 const GK_FUELS = ['petrol', 'diesel', 'electric', 'hybrid', 'cng'];
 const GK_TRANSMISSIONS = ['manual', 'automatic'];
@@ -3679,6 +3685,48 @@ const CategoriesManagement = ({ serviceTypes, reload }) => {
     }
   };
 
+  // The category image lives on every package in that category, so one upload
+  // updates them all and the site can read it from whichever it loads first.
+  const catImage = (cat) => (cat.packages.find((p) => p.image) || {}).image || null;
+
+  const onCategoryImage = async (cat, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast.error('Please choose an image file'); return; }
+    const processed = await gkCompressImage(file);
+    if (processed.size > GK_MAX_IMAGE_BYTES) { toast.error('Image is still over 5MB'); return; }
+
+    setBusyId(`cat-${cat.id}`);
+    try {
+      const fd = new FormData();
+      fd.append('image', processed);
+      const { data } = await adminApi.setCategoryImage(cat.id, fd);
+      toast.success(data.message || 'Category image updated');
+      reload();
+    } catch (err) {
+      console.error('[CategoriesManagement.onCategoryImage]', err);
+      toast.error(err.response?.data?.message || 'Could not upload the category image');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const clearCategoryImage = async (cat) => {
+    if (!window.confirm(`Remove the custom artwork for ${cat.name} and go back to the built-in illustration?`)) return;
+    setBusyId(`cat-${cat.id}`);
+    try {
+      const { data } = await adminApi.setCategoryImage(cat.id, new FormData());
+      toast.success(data.message || 'Reset to the built-in illustration');
+      reload();
+    } catch (err) {
+      console.error('[CategoriesManagement.clearCategoryImage]', err);
+      toast.error(err.response?.data?.message || 'Could not reset the category image');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const onImage = async (pkg, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -3708,13 +3756,37 @@ const CategoriesManagement = ({ serviceTypes, reload }) => {
 
       {grouped.map((cat) => (
         <div key={cat.id} style={{ background: '#FFF', border: '1.5px solid #EEE', borderRadius: '16px', padding: '1.25rem', marginBottom: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.9rem' }}>
-            <h4 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.05rem', color: '#0F172A' }}>
-              {cat.id}. {cat.name}
-            </h4>
-            <span style={{ color: '#94A3B8', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              {cat.packages.length} package{cat.packages.length === 1 ? '' : 's'}
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+            <div style={{ width: 46, height: 46, borderRadius: '50%', background: '#EBF0FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
+              <img
+                src={catImage(cat) || `/service-icons/${cat.slug}.svg`}
+                alt=""
+                onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                style={{ width: '78%', height: '78%', objectFit: 'contain' }}
+              />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h4 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.05rem', color: '#0F172A' }}>
+                {cat.id}. {cat.name}
+              </h4>
+              <span style={{ color: '#94A3B8', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                {cat.packages.length} package{cat.packages.length === 1 ? '' : 's'}
+                {catImage(cat) ? ' · custom artwork' : ' · built-in illustration'}
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
+              <label style={{ ...gkBtn('ghost'), cursor: cat.packages.length ? 'pointer' : 'not-allowed', opacity: cat.packages.length ? 1 : 0.5, margin: 0 }}>
+                <Plus size={13} /> Category Image
+                <input type="file" accept="image/*" disabled={!cat.packages.length}
+                  onChange={(e) => onCategoryImage(cat, e)} style={{ display: 'none' }} />
+              </label>
+              {catImage(cat) && (
+                <button onClick={() => clearCategoryImage(cat)} disabled={busyId === `cat-${cat.id}`}
+                  style={{ ...gkBtn('danger'), cursor: busyId === `cat-${cat.id}` ? 'wait' : 'pointer' }}>
+                  <X size={13} /> Reset
+                </button>
+              )}
+            </div>
           </div>
 
           {cat.packages.length === 0 ? (

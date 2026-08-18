@@ -6,7 +6,7 @@ const {
   createBrand, getBrandsList, deleteBrand,
   getAllEnquiries, updateEnquiry,
   getServiceTypes, getActiveServiceTypes, createServiceType, updateServiceType,
-  bulkUpdateServiceTypePrices, deleteServiceType
+  bulkUpdateServiceTypePrices, setCategoryImage, deleteServiceType
 } = require('../controllers/adminController');
 const { protect } = require('../middleware/auth');
 const { adminOnly } = require('../middleware/admin');
@@ -37,6 +37,8 @@ router.put('/enquiries/:id', updateEnquiry);
 router.get('/service-types', getServiceTypes);
 // Bulk price update must be declared before '/service-types/:id'.
 router.put('/service-types/bulk-prices', bulkUpdateServiceTypePrices);
+// Static segment, so it must also sit above '/service-types/:id'.
+router.put('/service-types/category-image/:categoryId', uploadCategoryMedia.single('image'), setCategoryImage);
 router.post('/service-types', uploadCategoryMedia.single('image'), createServiceType);
 router.put('/service-types/:id', uploadCategoryMedia.single('image'), updateServiceType);
 router.delete('/service-types/:id', deleteServiceType);

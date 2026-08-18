@@ -6,6 +6,7 @@ import {
   Calendar, Users, MapPin
 } from 'lucide-react';
 import { getServiceCategories } from '../api/serviceApi';
+import CategoryIcon, { categoryImageFrom } from '../components/service/CategoryIcon';
 import heroCar from '../assets/hero-car-premium.png';
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -17,18 +18,18 @@ import heroCar from '../assets/hero-car-premium.png';
    fallbacks below when a matching `value` exists.
    ═══════════════════════════════════════════════════════════════════════════ */
 const SERVICE_CATEGORIES = [
-  { id: 1,  label: 'Car Service',           icon: Wrench,     desc: 'Periodic maintenance & oil change' },
-  { id: 2,  label: 'AC Service & Repair',   icon: Zap,        desc: 'AC gas refill, cooling check' },
-  { id: 3,  label: 'Batteries',             icon: Battery,    desc: 'Battery replacement & testing' },
-  { id: 4,  label: 'Tyre & Wheel Care',     icon: CircleDot,  desc: 'Tyre rotation, alignment, balancing' },
-  { id: 5,  label: 'Denting & Painting',    icon: PaintBucket,desc: 'Dent removal & premium painting' },
-  { id: 6,  label: 'Detailing Service',     icon: Award,      desc: 'Interior & exterior deep cleaning' },
-  { id: 7,  label: 'Car Spa & Cleaning',    icon: Droplets,   desc: 'Washing, waxing & polishing' },
-  { id: 8,  label: 'Car Inspection',        icon: CheckCircle,desc: 'Comprehensive vehicle checkup' },
-  { id: 9,  label: 'Windshield & Light',    icon: Sparkles,   desc: 'Glass repair & headlight restoration' },
-  { id: 10, label: 'Suspension & Fitments', icon: Settings,   desc: 'Suspension repair & accessories' },
-  { id: 11, label: 'Clutch & Body Parts',   icon: Disc,       desc: 'Clutch replacement & body repair' },
-  { id: 12, label: 'Insurance Claims',      icon: Shield,     desc: 'Insurance claim assistance' },
+  { id: 1,  slug: 'car-service',          label: 'Car Service',           icon: Wrench,     desc: 'Periodic maintenance & oil change' },
+  { id: 2,  slug: 'ac-service',           label: 'AC Service & Repair',   icon: Zap,        desc: 'AC gas refill, cooling check' },
+  { id: 3,  slug: 'batteries',            label: 'Batteries',             icon: Battery,    desc: 'Battery replacement & testing' },
+  { id: 4,  slug: 'tyres-wheel-care',     label: 'Tyre & Wheel Care',     icon: CircleDot,  desc: 'Tyre rotation, alignment, balancing' },
+  { id: 5,  slug: 'denting-painting',     label: 'Denting & Painting',    icon: PaintBucket,desc: 'Dent removal & premium painting' },
+  { id: 6,  slug: 'detailing-service',    label: 'Detailing Service',     icon: Award,      desc: 'Interior & exterior deep cleaning' },
+  { id: 7,  slug: 'car-spa-cleaning',     label: 'Car Spa & Cleaning',    icon: Droplets,   desc: 'Washing, waxing & polishing' },
+  { id: 8,  slug: 'car-inspections',      label: 'Car Inspection',        icon: CheckCircle,desc: 'Comprehensive vehicle checkup' },
+  { id: 9,  slug: 'windshields-lights',   label: 'Windshield & Light',    icon: Sparkles,   desc: 'Glass repair & headlight restoration' },
+  { id: 10, slug: 'suspension-fitments',  label: 'Suspension & Fitments', icon: Settings,   desc: 'Suspension repair & accessories' },
+  { id: 11, slug: 'clutch-body-parts',    label: 'Clutch & Body Parts',   icon: Disc,       desc: 'Clutch replacement & body repair' },
+  { id: 12, slug: 'insurance-claims',     label: 'Insurance Claims',      icon: Shield,     desc: 'Insurance claim assistance' },
 ];
 
 const TRUST_INDICATORS = [
@@ -72,10 +73,12 @@ export default function Home() {
   // Show each category's cheapest live package as its "from" price. Falls back
   // to no price until the catalogue is seeded.
   const categories = SERVICE_CATEGORIES.map((cat) => {
-    const mine = packages.filter((p) => p.categoryId === cat.id && p.basePrice > 0);
-    if (!mine.length) return { ...cat, price: null };
-    const cheapest = Math.min(...mine.map((p) => p.basePrice));
-    return { ...cat, price: `From ₹${cheapest.toLocaleString('en-IN')}` };
+    const inCategory = packages.filter((p) => p.categoryId === cat.id);
+    const image = categoryImageFrom(inCategory);
+    const priced = inCategory.filter((p) => p.basePrice > 0);
+    if (!priced.length) return { ...cat, image, price: null };
+    const cheapest = Math.min(...priced.map((p) => p.basePrice));
+    return { ...cat, image, price: `From ₹${cheapest.toLocaleString('en-IN')}` };
   });
 
   return (
@@ -207,7 +210,7 @@ export default function Home() {
           </div>
 
           <div className="gk-cat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))', gap: '0.85rem' }}>
-            {categories.map(({ id, label, icon: Icon, price, desc }) => (
+            {categories.map(({ id, slug, label, icon: Icon, image, price, desc }) => (
               <Link
                 key={id}
                 to={`/services?category=${id}`}
@@ -229,8 +232,8 @@ export default function Home() {
                   e.currentTarget.style.boxShadow = '0 4px 16px rgba(15, 23, 42, 0.03)';
                 }}
               >
-                <div style={{ width: 38, height: 38, borderRadius: '11px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.65rem' }}>
-                  <Icon size={18} style={{ color: '#FFFFFF' }} />
+                <div style={{ marginBottom: '0.65rem' }}>
+                  <CategoryIcon slug={slug} image={image} icon={Icon} size={42} iconSize={19} />
                 </div>
                 <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '0.98rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.25rem', letterSpacing: '0.01em' }}>{label}</h3>
                 <p style={{ color: '#64748B', fontSize: '0.74rem', lineHeight: 1.5, fontWeight: 500, marginBottom: '0.65rem', minHeight: '2.2rem' }}>{desc}</p>
