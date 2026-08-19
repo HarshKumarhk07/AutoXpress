@@ -45,3 +45,12 @@ coverage/
 .eslintcache
 .stylelintcache
 *.local.js
+
+# Env backups and local overrides — these hold real secrets.
+# .env.example stays tracked; it contains placeholders only.
+.env.bak
+.env.backup*
+.env.local
+.env.*.local
+server/.env.backup*
+client/.env.backup*
