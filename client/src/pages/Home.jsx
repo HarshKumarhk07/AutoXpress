@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { getServiceCategories } from '../api/serviceApi';
 import CategoryIcon, { categoryImageFrom } from '../components/service/CategoryIcon';
-import heroCar from '../assets/hero-car-premium.png';
+import heroCar from '../assets/hero-gt3-silver.png';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    SERVICE CATEGORIES

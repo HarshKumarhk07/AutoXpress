@@ -46,11 +46,14 @@ coverage/
 .stylelintcache
 *.local.js
 
-# Env backups and local overrides — these hold real secrets.
-# .env.example stays tracked; it contains placeholders only.
+# Env files, backups and local overrides.
+# .env.example is untracked too, at the repo owner's request — so the
+# required variable names are documented in AGENTS.md section 8 instead.
 .env.bak
 .env.backup*
 .env.local
 .env.*.local
 server/.env.backup*
 client/.env.backup*
+.env.example
+.env.backup
