@@ -1,298 +1,267 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { useAuth } from '../context/AuthContext';
-import { getActiveServiceTypes, createBooking, createServicePayment, verifyServicePayment } from '../api/serviceApi';
+import { useState, useEffect, useMemo } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  Wrench, Wind, Battery, CircleDot, Paintbrush, Sparkles, Droplets,
+  Search, Sun, Settings, Cog, Shield, ChevronLeft, ArrowRight, AlertCircle,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Wrench, Clock, MapPin, Calendar, ChevronRight, Loader, CreditCard } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useServiceCart } from '../context/CartContext';
+import { getServiceCategories } from '../api/serviceApi';
+import { reportApiError } from '../api/apiError';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import CategoryIcon, { categoryImageFrom } from '../components/service/CategoryIcon';
+import CarSelector from '../components/service/CarSelector';
+import ServiceSelector from '../components/service/ServiceSelector';
+import ServiceCart from '../components/service/ServiceCart';
+import CheckoutModal from '../components/service/CheckoutModal';
 
-const loadRazorpay = () =>
-  new Promise((resolve) => {
-    if (window.Razorpay) return resolve(true);
-    const s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
-    document.body.appendChild(s);
-  });
+/**
+ * The 12 GK Motors service categories.
+ * `id` must stay in sync with categoryId in
+ * server/src/seeds/seedServicePackages.js — that is the join key between the
+ * icons/copy here and the bookable packages in the database.
+ */
+const serviceCategories = [
+  { id: 1, slug: 'car-service', name: 'Car Service', icon: Wrench, description: 'Periodic maintenance & oil change' },
+  { id: 2, slug: 'ac-service', name: 'AC Service & Repair', icon: Wind, description: 'AC gas refill, cooling check' },
+  { id: 3, slug: 'batteries', name: 'Batteries', icon: Battery, description: 'Battery replacement & testing' },
+  { id: 4, slug: 'tyres-wheel-care', name: 'Tyre & Wheel Care', icon: CircleDot, description: 'Tyre rotation, alignment, balancing' },
+  { id: 5, slug: 'denting-painting', name: 'Denting & Painting', icon: Paintbrush, description: 'Dent removal & premium painting' },
+  { id: 6, slug: 'detailing-service', name: 'Detailing Service', icon: Sparkles, description: 'Interior & exterior deep cleaning' },
+  { id: 7, slug: 'car-spa-cleaning', name: 'Car Spa & Cleaning', icon: Droplets, description: 'Washing, waxing & polishing' },
+  { id: 8, slug: 'car-inspections', name: 'Car Inspection', icon: Search, description: 'Comprehensive vehicle checkup' },
+  { id: 9, slug: 'windshields-lights', name: 'Windshield & Light', icon: Sun, description: 'Glass repair & headlight restoration' },
+  { id: 10, slug: 'suspension-fitments', name: 'Suspension & Fitments', icon: Settings, description: 'Suspension repair & accessories' },
+  { id: 11, slug: 'clutch-body-parts', name: 'Clutch & Body Parts', icon: Cog, description: 'Clutch replacement & body repair' },
+  { id: 12, slug: 'insurance-claims', name: 'Insurance Claims', icon: Shield, description: 'Insurance claim assistance' },
+];
 
 export default function Services() {
-  const [step, setStep] = useState(1);
-  const [selectedService, setSelectedService] = useState(null);
-  const [serviceTypes, setServiceTypes] = useState([]);
-  const [typesLoading, setTypesLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [bookingId, setBookingId] = useState(null);
-  const [paying, setPaying] = useState(false);
-  const [paid, setPaid] = useState(false);
-  const { user } = useAuth();
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
+  const { car, services, setCar } = useServiceCart();
 
+  const [step, setStep] = useState(1);                 // 1 = categories, 2 = car + packages
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [changingCar, setChangingCar] = useState(false);
+
+  const [packages, setPackages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const fetchCatalogue = () => {
+    setLoading(true);
+    setLoadError('');
+    getServiceCategories()
+      .then(({ data }) => setPackages(data.categories || []))
+      .catch((err) => setLoadError(reportApiError('Services.getServiceCategories', err, 'Could not load our services')))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(fetchCatalogue, []);
+
+  // Deep link from the home page: /services?category=3
   useEffect(() => {
-    getActiveServiceTypes()
-      .then(({ data }) => setServiceTypes(data.serviceTypes || []))
-      .catch(() => {})
-      .finally(() => setTypesLoading(false));
-  }, []);
+    const id = Number(searchParams.get('category'));
+    if (!id) return;
+    const match = serviceCategories.find((c) => c.id === id);
+    if (match) {
+      setSelectedCategory(match);
+      setStep(2);
+    }
+  }, [searchParams]);
 
-  const handleAdvancePayment = async () => {
-    if (!bookingId) return;
-    setPaying(true);
-    try {
-      const loaded = await loadRazorpay();
-      if (!loaded) { toast.error('Payment gateway failed to load'); setPaying(false); return; }
+  const packagesByCategory = useMemo(() => {
+    const map = new Map();
+    packages.forEach((p) => {
+      if (p.categoryId == null) return;
+      if (!map.has(p.categoryId)) map.set(p.categoryId, []);
+      map.get(p.categoryId).push(p);
+    });
+    return map;
+  }, [packages]);
 
-      const { data } = await createServicePayment(bookingId, { amount: 200 });
-      const rzpOrder = data.order;
-      const rzpKey = import.meta.env.VITE_RAZORPAY_KEY_ID || data.key || data.keyId;
-
-      await new Promise((resolve, reject) => {
-        const rzp = new window.Razorpay({
-          key: rzpKey, amount: rzpOrder.amount, currency: rzpOrder.currency || 'INR',
-          name: 'AutoXpress', description: `Service: ${selectedService.label}`,
-          order_id: rzpOrder.id,
-          prefill: { name: user.name, email: user.email, contact: user.phone || '' },
-          theme: { color: '#1E3A8A' },
-          handler: async (response) => {
-            try {
-              await verifyServicePayment(bookingId, {
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                amount: 200
-              });
-              resolve();
-            } catch (err) { reject(err); }
-          },
-          modal: { ondismiss: () => reject(new Error('Payment cancelled')) },
-        });
-        rzp.open();
-      });
-
-      setPaid(true);
-      toast.success('Advance payment successful!');
-    } catch (err) {
-      if (err.message === 'Payment cancelled') toast.error('Payment cancelled');
-      else toast.error(err.response?.data?.message || 'Payment failed');
-    } finally { setPaying(false); }
-  };
-
-  const handleServiceSelect = (service) => {
-    setSelectedService(service);
+  const openCategory = (category) => {
+    setSelectedCategory(category);
     setStep(2);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setSearchParams({ category: String(category.id) }, { replace: true });
   };
 
-  const onSubmit = async (data) => {
-    if (!user) { toast.error('Please login first'); return; }
-    setSubmitting(true);
-    try {
-      const res = await createBooking({
-        ...data,
-        serviceType: selectedService.value,
-        serviceLabel: selectedService.label,
-        isPickupDrop: data.isPickupDrop === 'true',
-        isOneHourRepair: data.isOneHourRepair === 'true',
-      });
-      setBookingId(res.data.booking?._id || res.data._id);
-      setStep(3);
-      toast.success('Service booked successfully!');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Booking failed');
-    } finally { setSubmitting(false); }
+  const backToCategories = () => {
+    setStep(1);
+    setSelectedCategory(null);
+    setChangingCar(false);
+    searchParams.delete('category');
+    setSearchParams(searchParams, { replace: true });
   };
+
+  const handleCarSelect = (carData) => {
+    setCar(carData);
+    setChangingCar(false);
+    toast.success(`${carData.brand} ${carData.model} selected`);
+  };
+
+  const handleCheckout = () => {
+    if (!user) {
+      toast.error('Please login to book a service');
+      navigate('/login?redirect=/services');
+      return;
+    }
+    if (!car) {
+      toast.error('Please select your car first');
+      return;
+    }
+    if (!services.length) {
+      toast.error('Add at least one service to continue');
+      return;
+    }
+    setShowCheckout(true);
+  };
+
+  const needsCar = !car || changingCar;
 
   return (
-    <div style={{ minHeight: '100vh', background: '#FFFFFF' }}>
+    <div style={{ minHeight: '100vh', background: '#F8FAFC' }}>
       <style>{`
+        @media (max-width: 900px) {
+          .gk-svc-layout { flex-direction: column !important; }
+          .gk-svc-cart { width: 100% !important; }
+        }
         @media (max-width: 640px) {
-          .svc-form-grid { grid-template-columns: 1fr !important; }
-          .svc-addr-grid { grid-template-columns: 1fr !important; }
-          .svc-step-label { display: none !important; }
+          .gk-svc-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.6rem !important; }
+          .gk-svc-head h1 { font-size: 1.45rem !important; }
         }
       `}</style>
+
       {/* Header */}
-      <div style={{ background: '#F9F9F9', borderBottom: '1px solid #EEE', padding: '1rem 0' }}>
-        <div className="max-w-4xl mx-auto px-4">
-          <h1 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.8rem', fontWeight: 800, color: '#111', margin: 0 }}>
-            Premium Car <span style={{ color: '#1E3A8A' }}>Services</span>
+      <div className="gk-svc-head" style={{ background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', padding: '2rem 0 2.4rem' }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 1.5rem' }}>
+          <h1 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: 'clamp(1.5rem, 3vw, 2.1rem)', fontWeight: 900, color: '#FFF', letterSpacing: '-0.01em', marginBottom: '0.35rem' }}>
+            Book a Service
           </h1>
-          <p style={{ color: '#666', marginTop: '0.3rem', fontWeight: 500 }}>Elite maintenance for your luxury vehicle at your doorstep</p>
- 
-          {/* Steps */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0', marginTop: '0.8rem' }}>
-            {['Select Service', 'Fill Details', 'Confirmed'].map((s, i) => (
-              <div key={s} style={{ display: 'flex', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <div style={{
-                    width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: step > i + 1 ? '#10B981' : step === i + 1 ? '#0F172A' : '#EEE',
-                    color: i + 1 <= step ? 'white' : '#999', fontSize: '0.9rem', fontWeight: 800,
-                    boxShadow: step === i + 1 ? '0 4px 10px rgba(15, 23, 42, 0.2)' : 'none'
-                  }}>
-                    {step > i + 1 ? '✓' : i + 1}
-                  </div>
-                  <span className="svc-step-label" style={{ color: step === i + 1 ? '#111' : '#888', fontSize: '0.9rem', fontWeight: step === i + 1 ? 700 : 500 }}>{s}</span>
-                </div>
-                {i < 2 && <div style={{ width: 40, height: 2, background: '#EEE', margin: '0 0.8rem' }} />}
-              </div>
-            ))}
-          </div>
+          <p style={{ color: '#94A3B8', fontSize: '0.85rem', fontWeight: 500 }}>
+            Pick what your car needs, choose a slot, and we'll take it from there.
+          </p>
         </div>
       </div>
- 
-      <div className="max-w-4xl mx-auto px-4 py-4">
-        {/* Step 1: Service Selection */}
-        {step === 1 && (
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem', padding: '0.8rem 1.2rem', background: 'rgba(30, 58, 138, 0.1)', border: '1px solid rgba(30, 58, 138, 0.2)', borderRadius: '12px' }}>
-              <span style={{ color: '#1E3A8A', fontSize: '0.85rem', fontWeight: 850, fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.04em' }}>EXCLUSIVE DOORSTEP SERVICE — ELITE MECHANICS AT YOUR SERVICE!</span>
-            </div>
- 
-            {typesLoading ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.8rem' }}>
-                {[...Array(6)].map((_, i) => <div key={i} className="skeleton" style={{ height: 120, borderRadius: '12px' }} />)}
-              </div>
+
+      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '1.5rem 1.5rem 3rem' }}>
+        {loadError && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', background: '#FEF2F2', border: '1.5px solid #FECACA', borderRadius: '14px', padding: '1rem 1.25rem', marginBottom: '1.5rem' }}>
+            <AlertCircle size={16} style={{ color: '#EF4444', flexShrink: 0 }} />
+            <span style={{ color: '#991B1B', fontSize: '0.8rem', fontWeight: 600, flex: 1 }}>{loadError}</span>
+            <button onClick={fetchCatalogue} style={{ background: '#EF4444', color: '#FFF', border: 'none', borderRadius: '8px', padding: '0.45rem 1rem', fontWeight: 800, fontSize: '0.8rem', cursor: 'pointer' }}>
+              Retry
+            </button>
+          </div>
+        )}
+
+        <div className="gk-svc-layout" style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
+          {/* ── main column ── */}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {loading ? (
+              <LoadingSpinner size="lg" text="Loading services..." />
+            ) : step === 1 ? (
+              <>
+                <h2 style={{ fontFamily: 'Rajdhani, sans-serif', fontSize: '1.4rem', fontWeight: 900, color: '#0F172A', marginBottom: '0.25rem' }}>
+                  What does your car need?
+                </h2>
+                <p style={{ color: '#64748B', fontSize: '0.8rem', fontWeight: 500, marginBottom: '1.35rem' }}>
+                  Choose a category to see packages and transparent pricing.
+                </p>
+
+                <div className="gk-svc-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '0.8rem' }}>
+                  {serviceCategories.map((cat) => {
+                    const catPackages = packagesByCategory.get(cat.id) || [];
+                    const count = catPackages.length;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => openCategory(cat)}
+                        style={{
+                          background: '#FFF', border: '1px solid #E2E8F0', borderRadius: '12px',
+                          padding: '1.05rem 0.95rem', textAlign: 'left', cursor: 'pointer',
+                          transition: 'all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)',
+                          boxShadow: '0 2px 10px rgba(15,23,42,0.03)',
+                          display: 'flex', flexDirection: 'column', gap: '0.6rem',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'translateY(-4px)';
+                          e.currentTarget.style.borderColor = '#1E3A8A';
+                          e.currentTarget.style.boxShadow = '0 18px 36px rgba(30,58,138,0.13)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'translateY(0)';
+                          e.currentTarget.style.borderColor = '#E2E8F0';
+                          e.currentTarget.style.boxShadow = '0 2px 10px rgba(15,23,42,0.03)';
+                        }}
+                      >
+                        <CategoryIcon
+                          slug={cat.slug}
+                          image={categoryImageFrom(catPackages)}
+                          icon={cat.icon}
+                          size={44}
+                          iconSize={19}
+                        />
+                        <div>
+                          <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.95rem', color: '#0F172A', lineHeight: 1.25, marginBottom: '0.2rem' }}>
+                            {cat.name}
+                          </h3>
+                          <p style={{ color: '#64748B', fontSize: '0.72rem', fontWeight: 500, lineHeight: 1.45 }}>
+                            {cat.description}
+                          </p>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
+                          <span style={{ color: '#94A3B8', fontSize: '0.64rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                            {count > 0 ? `${count} package${count > 1 ? 's' : ''}` : 'Coming soon'}
+                          </span>
+                          <ArrowRight size={13} style={{ color: '#1E3A8A' }} />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
             ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.8rem' }}>
-              {serviceTypes.map((service) => (
-                <button key={service.value} onClick={() => handleServiceSelect(service)}
-                  style={{ textAlign: 'left', background: '#FFF', border: '1px solid rgba(156, 163, 175, 0.15)', borderRadius: '20px', padding: '1.5rem', cursor: 'pointer', transition: 'all 0.4s', width: '100%', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}
-                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#1E3A8A'; e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.boxShadow = '0 12px 30px rgba(0,0,0,0.06)'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(156, 163, 175, 0.15)'; e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 15px rgba(0,0,0,0.02)'; }}>
-                  <h3 style={{ color: '#0F172A', fontWeight: 900, fontSize: '1rem', marginBottom: '0.2rem', fontFamily: 'Rajdhani, sans-serif' }}>{service.label.toUpperCase()}</h3>
-                  <p style={{ color: '#64748B', fontSize: '0.75rem', marginBottom: '0.8rem', lineHeight: 1.4, fontWeight: 600 }}>{service.desc}</p>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#1E3A8A', fontWeight: 900, fontFamily: 'Rajdhani, sans-serif', fontSize: '1.1rem' }}>{service.price}</span>
-                    <ChevronRight size={18} style={{ color: '#1E3A8A' }} />
-                  </div>
+              <>
+                <button
+                  onClick={backToCategories}
+                  style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: '#FFF', border: '1px solid #E2E8F0', borderRadius: '9px', padding: '0.45rem 0.9rem', color: '#0F172A', fontWeight: 800, fontSize: '0.75rem', cursor: 'pointer', marginBottom: '1.2rem' }}
+                >
+                  <ChevronLeft size={13} /> Back to Categories
                 </button>
-              ))}
-            </div>
+
+                {needsCar ? (
+                  <CarSelector onSelect={handleCarSelect} selectedCar={changingCar ? null : car} />
+                ) : (
+                  <ServiceSelector
+                    category={selectedCategory}
+                    packages={packagesByCategory.get(selectedCategory?.id) || []}
+                    selectedCar={car}
+                  />
+                )}
+              </>
             )}
           </div>
-        )}
- 
-        {/* Step 2: Booking Form */}
-        {step === 2 && selectedService && (
-          <div className="animate-fadeInUp">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', padding: '1.5rem', background: '#FFF', borderRadius: '16px', marginBottom: '1.5rem', border: '1px solid rgba(156, 163, 175, 0.15)', boxShadow: '0 8px 30px rgba(0,0,0,0.03)' }}>
-              <div style={{ flex: 1 }}>
-                <h3 style={{ color: '#0F172A', fontWeight: 950, fontSize: '1.25rem', fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.05em' }}>{selectedService.label}</h3>
-                <span style={{ color: '#1E3A8A', fontWeight: 900, fontFamily: 'Rajdhani, sans-serif', fontSize: '1.15rem' }}>{selectedService.price}</span>
-              </div>
-              <button onClick={() => setStep(1)} style={{ background: '#0F172A', border: 'none', borderRadius: '8px', color: 'white', padding: '0.6rem 1.2rem', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 900, fontFamily: 'Rajdhani, sans-serif' }}>
-                CHANGE
-              </button>
+
+          {/* ── cart sidebar: only once a car is chosen ── */}
+          {car && !changingCar && (
+            <div className="gk-svc-cart" style={{ width: '300px', flexShrink: 0 }}>
+              <ServiceCart
+                onCheckout={handleCheckout}
+                onChangeCar={() => { setChangingCar(true); setStep(2); }}
+              />
             </div>
- 
-            <form onSubmit={handleSubmit(onSubmit)} style={{ background: '#FFF', border: '1px solid rgba(156, 163, 175, 0.15)', borderRadius: '20px', padding: '1.5rem', boxShadow: '0 15px 50px rgba(0,0,0,0.05)' }}>
-              <div className="svc-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ color: '#475569', fontSize: '0.75rem', fontWeight: 900, display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Car Brand *</label>
-                  <input className="input-light" placeholder="e.g. Mercedes, BMW" {...register('bikeBrand', { required: 'Required' })} style={{ height: '48px', fontSize: '0.9rem', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontWeight: 600 }} />
-                </div>
-                <div>
-                  <label style={{ color: '#475569', fontSize: '0.75rem', fontWeight: 900, display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Car Model *</label>
-                  <input className="input-light" placeholder="e.g. S-Class, M5" {...register('bikeModel', { required: 'Required' })} style={{ height: '48px', fontSize: '0.9rem', borderRadius: '10px', background: '#F8FAFC', border: '1px solid #E2E8F0', fontWeight: 600 }} />
-                </div>
-                <div>
-                  <label style={{ color: '#475569', fontSize: '0.75rem', fontWeight: 900, display: 'block', marginBottom: '0.3rem', textTransform: 'uppercase' }}>Date *</label>
-                  <input type="date" className="input-light" {...register('scheduledDate', { required: 'Required' })} min={new Date().toISOString().split('T')[0]} style={{ height: '48px', fontSize: '0.9rem', background: '#F8FAFC', border: '1px solid #E2E8F0', fontWeight: 600 }} />
-                </div>
-                <div>
-                  <label style={{ color: '#475569', fontSize: '0.75rem', fontWeight: 900, display: 'block', marginBottom: '0.3rem', textTransform: 'uppercase' }}>Time *</label>
-                  <select className="input-light" {...register('scheduledTime', { required: 'Required' })} style={{ height: '48px', fontSize: '0.9rem', background: '#F8FAFC', border: '1px solid #E2E8F0', fontWeight: 700 }}>
-                    <option value="">Time slot</option>
-                    {['08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM', '06:00 PM'].map(t => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
- 
-              <div style={{ marginTop: '0.8rem' }}>
-                <label style={{ color: '#475569', fontSize: '0.75rem', fontWeight: 900, display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Description</label>
-                <textarea className="input-light" rows={2} placeholder="Brief details about the service required..."
-                  style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', resize: 'vertical', padding: '0.8rem', fontSize: '0.9rem', fontWeight: 600 }} {...register('problemDescription')} />
-              </div>
-              <div style={{ marginTop: '1rem', padding: '1rem', background: '#0F172A', borderRadius: '16px', border: 'none' }}>
-                <div style={{ color: '#FFF', fontWeight: 950, fontFamily: 'Rajdhani, sans-serif', fontSize: '0.9rem', marginBottom: '0.6rem', letterSpacing: '0.05em' }}>PICKUP & DROP ADDRESS</div>
-                <div className="svc-addr-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
-                  <input className="input-light" placeholder="Street" {...register('address.street')} style={{ height: '40px', fontSize: '0.8rem', fontWeight: 700 }} />
-                  <input className="input-light" placeholder="City" {...register('address.city')} style={{ height: '40px', fontSize: '0.8rem', fontWeight: 700 }} />
-                  <input className="input-light" placeholder="State" {...register('address.state')} style={{ height: '40px', fontSize: '0.8rem', fontWeight: 700 }} />
-                  <input className="input-light" placeholder="Pin" {...register('address.pincode')} style={{ height: '40px', fontSize: '0.8rem', fontWeight: 700 }} />
-                </div>
-              </div>
- 
-              <div style={{ display: 'flex', gap: '1.5rem', marginTop: '1.2rem', flexWrap: 'wrap' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
-                  <input type="checkbox" value="true" {...register('isPickupDrop')} style={{ accentColor: '#1E3A8A', width: 22, height: 22 }} />
-                  <span style={{ color: '#0F172A', fontSize: '0.9rem', fontWeight: 900, fontFamily: 'Rajdhani, sans-serif' }}>EXCLUSIVE PICKUP & DROP</span>
-                </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
-                  <input type="checkbox" value="true" {...register('isOneHourRepair')} style={{ accentColor: '#1E3A8A', width: 22, height: 22 }} />
-                  <span style={{ color: '#0F172A', fontSize: '0.9rem', fontWeight: 900, fontFamily: 'Rajdhani, sans-serif' }}>PRIORITY EXPRESS SERVICE</span>
-                </label>
-              </div>
- 
-              <div style={{ marginTop: '1.5rem', display: 'flex', gap: '1rem' }}>
-                <button type="button" onClick={() => setStep(1)} className="btn-outline-dark" style={{ height: '46px', flex: 1, justifyContent: 'center', fontWeight: 700, fontSize: '0.9rem' }}>
-                  Back
-                </button>
-                <button type="submit" className="btn-primary" style={{ height: '46px', flex: 2, justifyContent: 'center', fontWeight: 700, borderRadius: '10px', fontSize: '0.9rem' }} disabled={submitting}>
-                  {submitting ? <Loader size={18} style={{ animation: 'spin 1s linear infinite' }} /> : 'CONFIRM BOOKING'}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
- 
-        {/* Step 3: Confirmation */}
-        {step === 3 && (
-          <div className="animate-fadeInUp" style={{ textAlign: 'center', padding: '1.5rem 1.2rem', background: '#FFF', borderRadius: '24px', border: '1px solid #EEE', boxShadow: '0 15px 50px rgba(0,0,0,0.04)' }}>
-            <div style={{ fontSize: '4.5rem', marginBottom: '0.8rem', color: '#10B981' }}>✓</div>
-            <h2 style={{ color: '#111', fontFamily: 'Rajdhani, sans-serif', fontSize: '2rem', fontWeight: 900, marginBottom: '0.4rem' }}>
-              SERVICE <span style={{ color: '#1E3A8A' }}>CONFIRMED!</span>
-            </h2>
-            <p style={{ color: '#666', marginBottom: '1.2rem', fontSize: '0.95rem', fontWeight: 500 }}>Our specialist mechanic will arrive at your location as per schedule.</p>
-            
-            {/* Advance Payment Option - More compact & Blue themed */}
-            {bookingId && !paid && (
-              <div style={{ margin: '0 auto 1.8rem', maxWidth: 440, background: 'rgba(30,58,138,0.03)', border: '1.5px dashed rgba(30,58,138,0.15)', borderRadius: '20px', padding: '1.2rem' }}>
-                <h4 style={{ color: '#1E3A8A', fontWeight: 950, marginBottom: '0.3rem', fontFamily: 'Rajdhani, sans-serif', fontSize: '1.05rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>PRIORITIZE YOUR BOOKING</h4>
-                <p style={{ color: '#64748B', fontSize: '0.8rem', marginBottom: '1.2rem', fontWeight: 700 }}>
-                  Pay ₹200 advance to get your car serviced on top priority.
-                </p>
-                <button onClick={handleAdvancePayment} disabled={paying}
-                  style={{ width: '100%', padding: '0.85rem', background: paying ? '#E2E8F0' : '#1E3A8A', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 950, cursor: paying ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.6rem', fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.08em', fontSize: '0.95rem', boxShadow: paying ? 'none' : '0 8px 25px rgba(30, 58, 138, 0.25)', transition: 'all 0.3s' }}>
-                  <CreditCard size={18} /> {paying ? 'PROCESSING...' : 'PAY ₹200 & PRIORITIZE →'}
-                </button>
-              </div>
-            )}
-            {paid && (
-              <div style={{ margin: '0 auto 1.8rem', maxWidth: 440, background: 'rgba(16,185,129,0.05)', border: '1px solid rgba(16,185,129,0.15)', borderRadius: '16px', padding: '0.8rem' }}>
-                <p style={{ color: '#10B981', fontSize: '0.85rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}>
-                   PRIORITY ADVANCE RECEIVED ✓
-                </p>
-              </div>
-            )}
- 
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-              <button onClick={() => navigate('/my-bookings')} className="btn-primary" style={{ padding: '0.8rem 2.2rem', fontWeight: 950, background: '#0F172A', border: 'none', borderRadius: '12px', fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.04em', fontSize: '0.9rem' }}>TRACK STATUS</button>
-              <button onClick={() => { setStep(1); setSelectedService(null); setBookingId(null); setPaid(false); }} 
-                style={{ padding: '0.8rem 2.2rem', fontWeight: 950, borderRadius: '12px', border: '2px solid rgba(30,58,138,0.2)', background: 'transparent', color: '#1E3A8A', cursor: 'pointer', fontFamily: 'Rajdhani, sans-serif', letterSpacing: '0.04em', fontSize: '0.9rem', transition: 'all 0.3s' }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(30,58,138,0.02)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                BOOK ANOTHER
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
+
+      <CheckoutModal open={showCheckout} onClose={() => setShowCheckout(false)} />
     </div>
   );
 }
 
+export { serviceCategories };

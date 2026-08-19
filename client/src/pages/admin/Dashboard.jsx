@@ -7,6 +7,7 @@ import * as rentalApi from '../../api/rentalApi';
 import toast from 'react-hot-toast';
 import { Users, Car, Wrench, TrendingUp, Package, Clock, Check, CheckCircle, AlertCircle, BarChart3, Settings, LogOut, Home, ShoppingBag, List, Loader, Plus, Edit2, Trash2, Menu, X, Calendar, MapPin, Search, ChevronUp, ChevronDown } from 'lucide-react';
 import { io } from 'socket.io-client';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
 
 const StatCard = ({ icon: Icon, label, value, color }) => (
   <div style={{ background: '#FFFFFF', border: '1.5px solid #EEE', borderRadius: '24px', padding: '1.2rem 1.5rem', boxShadow: '0 10px 30px rgba(0,0,0,0.02)', transition: 'all 0.3s' }}>
@@ -2976,7 +2977,7 @@ const LiveTrackingTab = ({ targetId, onClearTarget }) => {
       .finally(() => setLoading(false));
 
     // Connect socket
-    const serverUrl = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5003';
+    const serverUrl = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
     const socket = io(serverUrl, { transports: ['websocket'] });
     socketRef.current = socket;
 
@@ -3251,6 +3252,733 @@ const LiveTrackingTab = ({ targetId, onClearTarget }) => {
   );
 };
 
+/* ══════════════════════════════════════════════════════════════════════════
+   GK MOTORS — Car Services management
+   Three sections: the car catalogue customers pick from, the service
+   packages (ServiceType docs) with their images and availability, and bulk
+   base-price editing.
+   Category ids/names mirror server/src/seeds/seedServicePackages.js.
+   ══════════════════════════════════════════════════════════════════════════ */
+const GK_CATEGORIES = [
+  { id: 1, slug: 'car-service', name: 'Car Service' },
+  { id: 2, slug: 'ac-service', name: 'AC Service & Repair' },
+  { id: 3, slug: 'batteries', name: 'Batteries' },
+  { id: 4, slug: 'tyres-wheel-care', name: 'Tyre & Wheel Care' },
+  { id: 5, slug: 'denting-painting', name: 'Denting & Painting' },
+  { id: 6, slug: 'detailing-service', name: 'Detailing Service' },
+  { id: 7, slug: 'car-spa-cleaning', name: 'Car Spa & Cleaning' },
+  { id: 8, slug: 'car-inspections', name: 'Car Inspection' },
+  { id: 9, slug: 'windshields-lights', name: 'Windshield & Light' },
+  { id: 10, slug: 'suspension-fitments', name: 'Suspension & Fitments' },
+  { id: 11, slug: 'clutch-body-parts', name: 'Clutch & Body Parts' },
+  { id: 12, slug: 'insurance-claims', name: 'Insurance Claims' },
+];
+const GK_FUELS = ['petrol', 'diesel', 'electric', 'hybrid', 'cng'];
+const GK_TRANSMISSIONS = ['manual', 'automatic'];
+const GK_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const GK_MIN_YEAR = 1990;
+const GK_MAX_YEAR = new Date().getFullYear() + 1;
+
+const gkInput = (err) => ({
+  width: '100%', padding: '0.6rem 0.8rem', borderRadius: '10px',
+  border: `1.5px solid ${err ? '#EF4444' : '#E2E8F0'}`,
+  fontSize: '0.85rem', fontWeight: 600, color: '#0F172A', outline: 'none', background: '#FFF',
+});
+const gkLabel = {
+  display: 'block', fontSize: '0.68rem', fontWeight: 800, color: '#64748B',
+  textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.3rem',
+};
+const gkBtn = (variant = 'primary') => ({
+  display: 'inline-flex', alignItems: 'center', gap: '0.4rem', border: 'none',
+  borderRadius: '10px', padding: '0.6rem 1.1rem', cursor: 'pointer',
+  fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.8rem',
+  letterSpacing: '0.06em', textTransform: 'uppercase',
+  background: variant === 'primary' ? 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)'
+    : variant === 'danger' ? '#FEE2E2' : '#F1F5F9',
+  color: variant === 'primary' ? '#FFF' : variant === 'danger' ? '#B91C1C' : '#475569',
+});
+
+/** Downscale an oversized image in-browser so uploads stay under the 5MB cap. */
+const gkCompressImage = (file) =>
+  new Promise((resolve) => {
+    if (file.size <= GK_MAX_IMAGE_BYTES) return resolve(file);
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const maxDim = 1600;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const scale = maxDim / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      canvas.toBlob((blob) => {
+        URL.revokeObjectURL(url);
+        if (!blob) return resolve(file);
+        resolve(new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }));
+      }, 'image/jpeg', 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+
+// ── Cars ─────────────────────────────────────────────────────────────────
+const CarsManagement = ({ serviceTypes }) => {
+  const emptyForm = { brand: '', model: '', year: '', fuelType: 'petrol', transmission: 'manual' };
+  const [cars, setCars] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [errors, setErrors] = useState({});
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [prices, setPrices] = useState({});          // serviceTypeId -> price string
+  const [search, setSearch] = useState('');
+
+  const load = () => {
+    setLoading(true);
+    adminApi.getAdminServiceCars()
+      .then(({ data }) => setCars(data.cars || []))
+      .catch((err) => { console.error('[CarsManagement.load]', err); toast.error('Could not load cars'); })
+      .finally(() => setLoading(false));
+  };
+  useEffect(load, []);
+
+  const resetForm = () => {
+    setForm(emptyForm); setErrors({}); setEditingId(null);
+    setImageFile(null); setImagePreview(null); setPrices({});
+  };
+
+  const startEdit = (car) => {
+    setEditingId(car._id);
+    setForm({
+      brand: car.brand, model: car.model, year: String(car.year),
+      fuelType: car.fuelType, transmission: car.transmission || 'manual',
+    });
+    setImagePreview(car.image || null);
+    setImageFile(null);
+    const map = {};
+    (car.servicePrices || []).forEach((sp) => {
+      const id = sp?.serviceType?._id ?? sp?.serviceType;
+      if (id) map[String(id)] = String(sp.price);
+    });
+    setPrices(map);
+    setErrors({});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const onImage = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast.error('Please choose an image file'); return; }
+    const processed = await gkCompressImage(file);
+    if (processed.size > GK_MAX_IMAGE_BYTES) {
+      toast.error('That image is still over 5MB after compression');
+      return;
+    }
+    if (processed !== file) toast.success('Large image compressed before upload');
+    setImageFile(processed);
+    setImagePreview(URL.createObjectURL(processed));
+  };
+
+  const validate = () => {
+    const e = {};
+    if (form.brand.trim().length < 2) e.brand = 'At least 2 characters';
+    if (form.model.trim().length < 1) e.model = 'Required';
+    const y = Number(form.year);
+    if (!form.year || Number.isNaN(y) || y < GK_MIN_YEAR || y > GK_MAX_YEAR) {
+      e.year = `${GK_MIN_YEAR}–${GK_MAX_YEAR}`;
+    }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (saving) return;
+    if (!validate()) { toast.error('Please fix the highlighted fields'); return; }
+
+    // Duplicate guard (the server enforces this too, via a unique index).
+    const dup = cars.find((c) =>
+      String(c._id) !== String(editingId) &&
+      c.brand.toLowerCase() === form.brand.trim().toLowerCase() &&
+      c.model.toLowerCase() === form.model.trim().toLowerCase() &&
+      Number(c.year) === Number(form.year));
+    if (dup) {
+      toast.error(`${dup.brand} ${dup.model} ${dup.year} already exists`);
+      return;
+    }
+
+    const servicePrices = Object.entries(prices)
+      .filter(([, v]) => v !== '' && v !== null && !Number.isNaN(Number(v)))
+      .map(([serviceType, price]) => ({ serviceType, price: Number(price) }));
+
+    const zeroed = servicePrices.filter((p) => p.price === 0);
+    if (zeroed.length && !window.confirm(
+      `${zeroed.length} service(s) are priced at ₹0 and will be shown as free. Continue?`
+    )) return;
+
+    const fd = new FormData();
+    fd.append('brand', form.brand.trim());
+    fd.append('model', form.model.trim());
+    fd.append('year', form.year);
+    fd.append('fuelType', form.fuelType);
+    fd.append('transmission', form.transmission);
+    fd.append('servicePrices', JSON.stringify(servicePrices));
+    if (imageFile) fd.append('image', imageFile);
+
+    setSaving(true);
+    try {
+      if (editingId) {
+        await adminApi.updateAdminServiceCar(editingId, fd);
+        toast.success('Car updated');
+      } else {
+        const { data } = await adminApi.createAdminServiceCar(fd);
+        toast.success(data.reactivated ? 'Existing car reactivated' : 'Car added');
+      }
+      resetForm();
+      load();
+    } catch (err) {
+      console.error('[CarsManagement.submit]', err);
+      toast.error(err.response?.data?.message || 'Could not save the car');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleActive = async (car) => {
+    try {
+      const fd = new FormData();
+      fd.append('isActive', String(!car.isActive));
+      await adminApi.updateAdminServiceCar(car._id, fd);
+      toast.success(car.isActive ? 'Car hidden from customers' : 'Car is live again');
+      load();
+    } catch (err) {
+      console.error('[CarsManagement.toggleActive]', err);
+      toast.error('Could not change availability');
+    }
+  };
+
+  const remove = async (car) => {
+    if (!window.confirm(`Deactivate ${car.brand} ${car.model} ${car.year}? Existing bookings keep their reference.`)) return;
+    try {
+      const { data } = await adminApi.deleteAdminServiceCar(car._id);
+      toast.success(data.message || 'Car deactivated');
+      load();
+    } catch (err) {
+      console.error('[CarsManagement.remove]', err);
+      toast.error('Could not deactivate the car');
+    }
+  };
+
+  const grouped = GK_CATEGORIES.map((c) => ({
+    ...c, packages: serviceTypes.filter((t) => t.categoryId === c.id),
+  })).filter((c) => c.packages.length);
+
+  const filtered = cars.filter((c) =>
+    `${c.brand} ${c.model} ${c.year}`.toLowerCase().includes(search.trim().toLowerCase()));
+
+  return (
+    <div>
+      {/* form */}
+      <form onSubmit={submit} style={{ background: '#FFF', border: '1.5px solid #EEE', borderRadius: '18px', padding: '1.5rem', marginBottom: '2rem' }}>
+        <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.3rem', color: '#0F172A', marginBottom: '1.25rem' }}>
+          {editingId ? 'Edit Car' : 'Add Car'}
+        </h3>
+
+        <div className="admin-form-4col" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+          <div>
+            <label style={gkLabel}>Brand *</label>
+            <input value={form.brand} maxLength={50} onChange={(e) => setForm({ ...form, brand: e.target.value })} placeholder="Maruti Suzuki" style={gkInput(errors.brand)} />
+            {errors.brand && <p style={{ color: '#EF4444', fontSize: '0.7rem', fontWeight: 700, marginTop: '0.2rem' }}>{errors.brand}</p>}
+          </div>
+          <div>
+            <label style={gkLabel}>Model *</label>
+            <input value={form.model} maxLength={50} onChange={(e) => setForm({ ...form, model: e.target.value })} placeholder="Swift" style={gkInput(errors.model)} />
+            {errors.model && <p style={{ color: '#EF4444', fontSize: '0.7rem', fontWeight: 700, marginTop: '0.2rem' }}>{errors.model}</p>}
+          </div>
+          <div>
+            <label style={gkLabel}>Year *</label>
+            <input type="number" value={form.year} min={GK_MIN_YEAR} max={GK_MAX_YEAR} onChange={(e) => setForm({ ...form, year: e.target.value })} style={gkInput(errors.year)} />
+            {errors.year && <p style={{ color: '#EF4444', fontSize: '0.7rem', fontWeight: 700, marginTop: '0.2rem' }}>{errors.year}</p>}
+          </div>
+          <div>
+            <label style={gkLabel}>Fuel Type</label>
+            <select value={form.fuelType} onChange={(e) => setForm({ ...form, fuelType: e.target.value })} style={gkInput(false)}>
+              {GK_FUELS.map((f) => <option key={f} value={f}>{f}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={gkLabel}>Transmission</label>
+            <select value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })} style={gkInput(false)}>
+              {GK_TRANSMISSIONS.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={gkLabel}>Image</label>
+            <input type="file" accept="image/*" onChange={onImage} style={{ ...gkInput(false), padding: '0.35rem' }} />
+          </div>
+        </div>
+
+        {imagePreview && (
+          <div style={{ marginBottom: '1.25rem' }}>
+            <img src={imagePreview} alt="preview" style={{ width: 120, height: 80, objectFit: 'cover', borderRadius: '10px', border: '1.5px solid #E2E8F0' }} />
+          </div>
+        )}
+
+        {/* per-service pricing */}
+        <div style={{ borderTop: '1px solid #EEE', paddingTop: '1.25rem' }}>
+          <p style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1rem', color: '#0F172A', marginBottom: '0.3rem' }}>
+            Service Pricing For This Car
+          </p>
+          <p style={{ color: '#64748B', fontSize: '0.78rem', fontWeight: 500, marginBottom: '1rem' }}>
+            Leave a field blank to charge the package's base price.
+          </p>
+
+          {grouped.length === 0 ? (
+            <p style={{ color: '#94A3B8', fontSize: '0.82rem', fontWeight: 600 }}>
+              No service packages found. Run the seeder:
+              <code style={{ background: '#F1F5F9', padding: '0.1rem 0.4rem', borderRadius: '4px', marginLeft: '0.4rem' }}>
+                node server/src/seeds/seedServicePackages.js
+              </code>
+            </p>
+          ) : grouped.map((cat) => (
+            <div key={cat.id} style={{ marginBottom: '1.1rem' }}>
+              <p style={{ fontSize: '0.7rem', fontWeight: 900, color: '#1E3A8A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.5rem' }}>
+                {cat.name}
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '0.6rem' }}>
+                {cat.packages.map((pkg) => (
+                  <div key={pkg._id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '0.5rem 0.7rem' }}>
+                    <span style={{ flex: 1, fontSize: '0.76rem', fontWeight: 700, color: '#334155', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {pkg.label}
+                    </span>
+                    <input
+                      type="number" min="0"
+                      placeholder={pkg.basePrice ? String(pkg.basePrice) : '—'}
+                      value={prices[pkg._id] ?? ''}
+                      onChange={(e) => setPrices({ ...prices, [pkg._id]: e.target.value })}
+                      style={{ width: 78, padding: '0.35rem 0.5rem', borderRadius: '8px', border: '1.5px solid #E2E8F0', fontSize: '0.78rem', fontWeight: 700, outline: 'none' }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', gap: '0.7rem', marginTop: '1.25rem' }}>
+          <button type="submit" disabled={saving} style={{ ...gkBtn('primary'), cursor: saving ? 'wait' : 'pointer' }}>
+            {saving ? <Loader size={14} /> : <Plus size={14} />} {editingId ? 'Save Changes' : 'Add Car'}
+          </button>
+          {editingId && (
+            <button type="button" onClick={resetForm} style={gkBtn('ghost')}>
+              <X size={14} /> Cancel
+            </button>
+          )}
+        </div>
+      </form>
+
+      {/* list */}
+      <div style={{ background: '#FFF', border: '1.5px solid #EEE', borderRadius: '18px', padding: '1.5rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+          <h3 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.3rem', color: '#0F172A' }}>
+            Cars ({cars.length})
+          </h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '10px', padding: '0.4rem 0.8rem' }}>
+            <Search size={14} style={{ color: '#1E3A8A' }} />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search cars"
+              style={{ background: 'none', border: 'none', outline: 'none', fontSize: '0.82rem', fontWeight: 600, width: 150 }} />
+          </div>
+        </div>
+
+        {loading ? <LoadingSpinner /> : filtered.length === 0 ? (
+          <p style={{ color: '#94A3B8', fontSize: '0.85rem', fontWeight: 600, padding: '1.5rem 0', textAlign: 'center' }}>
+            {cars.length === 0 ? 'No cars added yet.' : `No cars match "${search}".`}
+          </p>
+        ) : (
+          <div className="admin-table-wrap" style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', color: '#64748B', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Image</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Brand</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Model</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Year</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Fuel</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Priced</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Status</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((car) => (
+                  <tr key={car._id} style={{ borderTop: '1px solid #F1F5F9', opacity: car.isActive ? 1 : 0.55 }}>
+                    <td style={{ padding: '0.6rem 0.5rem' }}>
+                      {car.image
+                        ? <img src={car.image} alt="" style={{ width: 46, height: 32, objectFit: 'cover', borderRadius: '6px' }} />
+                        : <div style={{ width: 46, height: 32, borderRadius: '6px', background: '#EBF0FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', fontWeight: 900, color: '#1E3A8A' }}>
+                            {car.brand?.[0]}{car.model?.[0]}
+                          </div>}
+                    </td>
+                    <td style={{ padding: '0.6rem 0.5rem', fontWeight: 800, color: '#0F172A' }}>{car.brand}</td>
+                    <td style={{ padding: '0.6rem 0.5rem', color: '#475569' }}>{car.model}</td>
+                    <td style={{ padding: '0.6rem 0.5rem', color: '#475569' }}>{car.year}</td>
+                    <td style={{ padding: '0.6rem 0.5rem', color: '#475569', textTransform: 'capitalize' }}>{car.fuelType}</td>
+                    <td style={{ padding: '0.6rem 0.5rem', color: '#475569' }}>{car.servicePrices?.length || 0}</td>
+                    <td style={{ padding: '0.6rem 0.5rem' }}>
+                      <span className={`badge ${car.isActive ? 'badge-green' : 'badge-gray'}`}>
+                        {car.isActive ? 'live' : 'hidden'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '0.6rem 0.5rem' }}>
+                      <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <button onClick={() => startEdit(car)} title="Edit"
+                          style={{ background: '#EBF0FF', border: 'none', borderRadius: '7px', padding: '0.35rem 0.5rem', cursor: 'pointer', color: '#1E3A8A', display: 'flex' }}>
+                          <Edit2 size={13} />
+                        </button>
+                        <button onClick={() => toggleActive(car)} title={car.isActive ? 'Hide' : 'Show'}
+                          style={{ background: '#F1F5F9', border: 'none', borderRadius: '7px', padding: '0.35rem 0.5rem', cursor: 'pointer', color: '#475569', display: 'flex' }}>
+                          {car.isActive ? <X size={13} /> : <Check size={13} />}
+                        </button>
+                        {car.isActive && (
+                          <button onClick={() => remove(car)} title="Deactivate"
+                            style={{ background: '#FEE2E2', border: 'none', borderRadius: '7px', padding: '0.35rem 0.5rem', cursor: 'pointer', color: '#B91C1C', display: 'flex' }}>
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ── Packages / categories ────────────────────────────────────────────────
+const CategoriesManagement = ({ serviceTypes, reload }) => {
+  const [busyId, setBusyId] = useState(null);
+
+  const patch = async (pkg, fields, file) => {
+    setBusyId(pkg._id);
+    try {
+      const fd = new FormData();
+      Object.entries(fields).forEach(([k, v]) => fd.append(k, String(v)));
+      if (file) fd.append('image', file);
+      await adminApi.updateServiceTypeMultipart(pkg._id, fd);
+      toast.success('Package updated');
+      reload();
+    } catch (err) {
+      console.error('[CategoriesManagement.patch]', err);
+      toast.error(err.response?.data?.message || 'Could not update the package');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  // The category image lives on every package in that category, so one upload
+  // updates them all and the site can read it from whichever it loads first.
+  const catImage = (cat) => (cat.packages.find((p) => p.image) || {}).image || null;
+
+  const onCategoryImage = async (cat, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast.error('Please choose an image file'); return; }
+    const processed = await gkCompressImage(file);
+    if (processed.size > GK_MAX_IMAGE_BYTES) { toast.error('Image is still over 5MB'); return; }
+
+    setBusyId(`cat-${cat.id}`);
+    try {
+      const fd = new FormData();
+      fd.append('image', processed);
+      const { data } = await adminApi.setCategoryImage(cat.id, fd);
+      toast.success(data.message || 'Category image updated');
+      reload();
+    } catch (err) {
+      console.error('[CategoriesManagement.onCategoryImage]', err);
+      toast.error(err.response?.data?.message || 'Could not upload the category image');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const clearCategoryImage = async (cat) => {
+    if (!window.confirm(`Remove the custom artwork for ${cat.name} and go back to the built-in illustration?`)) return;
+    setBusyId(`cat-${cat.id}`);
+    try {
+      const { data } = await adminApi.setCategoryImage(cat.id, new FormData());
+      toast.success(data.message || 'Reset to the built-in illustration');
+      reload();
+    } catch (err) {
+      console.error('[CategoriesManagement.clearCategoryImage]', err);
+      toast.error(err.response?.data?.message || 'Could not reset the category image');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const onImage = async (pkg, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast.error('Please choose an image file'); return; }
+    const processed = await gkCompressImage(file);
+    if (processed.size > GK_MAX_IMAGE_BYTES) { toast.error('Image is still over 5MB'); return; }
+    patch(pkg, {}, processed);
+  };
+
+  const grouped = GK_CATEGORIES.map((c) => ({
+    ...c, packages: serviceTypes.filter((t) => t.categoryId === c.id),
+  }));
+  const orphans = serviceTypes.filter((t) => t.categoryId == null);
+
+  return (
+    <div>
+      {orphans.length > 0 && (
+        <div style={{ display: 'flex', gap: '0.6rem', background: '#FFFBEB', border: '1.5px solid #FDE68A', borderRadius: '12px', padding: '0.9rem 1.1rem', marginBottom: '1.5rem' }}>
+          <AlertCircle size={17} style={{ color: '#D97706', flexShrink: 0, marginTop: '0.1rem' }} />
+          <span style={{ color: '#92400E', fontSize: '0.82rem', fontWeight: 600, lineHeight: 1.5 }}>
+            {orphans.length} legacy service type(s) have no category and will not appear in the booking
+            flow: <strong>{orphans.map((o) => o.label).join(', ')}</strong>. Deactivate them with
+            {' '}<code style={{ background: '#FEF3C7', padding: '0.05rem 0.35rem', borderRadius: '4px' }}>node server/src/seeds/seedServicePackages.js --retire-legacy</code>
+          </span>
+        </div>
+      )}
+
+      {grouped.map((cat) => (
+        <div key={cat.id} style={{ background: '#FFF', border: '1.5px solid #EEE', borderRadius: '16px', padding: '1.25rem', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+            <div style={{ width: 46, height: 46, borderRadius: '50%', background: '#EBF0FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
+              <img
+                src={catImage(cat) || `/service-icons/${cat.slug}.svg`}
+                alt=""
+                onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                style={{ width: '78%', height: '78%', objectFit: 'contain' }}
+              />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h4 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.05rem', color: '#0F172A' }}>
+                {cat.id}. {cat.name}
+              </h4>
+              <span style={{ color: '#94A3B8', fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                {cat.packages.length} package{cat.packages.length === 1 ? '' : 's'}
+                {catImage(cat) ? ' · custom artwork' : ' · built-in illustration'}
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
+              <label style={{ ...gkBtn('ghost'), cursor: cat.packages.length ? 'pointer' : 'not-allowed', opacity: cat.packages.length ? 1 : 0.5, margin: 0 }}>
+                <Plus size={13} /> Category Image
+                <input type="file" accept="image/*" disabled={!cat.packages.length}
+                  onChange={(e) => onCategoryImage(cat, e)} style={{ display: 'none' }} />
+              </label>
+              {catImage(cat) && (
+                <button onClick={() => clearCategoryImage(cat)} disabled={busyId === `cat-${cat.id}`}
+                  style={{ ...gkBtn('danger'), cursor: busyId === `cat-${cat.id}` ? 'wait' : 'pointer' }}>
+                  <X size={13} /> Reset
+                </button>
+              )}
+            </div>
+          </div>
+
+          {cat.packages.length === 0 ? (
+            <p style={{ color: '#94A3B8', fontSize: '0.8rem', fontWeight: 600 }}>
+              Nothing here yet — customers see "Coming soon" for this category.
+            </p>
+          ) : cat.packages.map((pkg) => (
+            <div key={pkg._id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.8rem', padding: '0.6rem 0', borderTop: '1px solid #F8FAFC' }}>
+              <div style={{ width: 44, height: 32, borderRadius: '7px', overflow: 'hidden', background: '#EBF0FF', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {pkg.image ? <img src={pkg.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Package size={14} style={{ color: '#1E3A8A' }} />}
+              </div>
+              <div style={{ flex: '1 1 180px', minWidth: 0 }}>
+                <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#0F172A' }}>{pkg.label}</div>
+                <div style={{ color: '#94A3B8', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  {pkg.tier} · ₹{Number(pkg.basePrice || 0).toLocaleString('en-IN')}
+                </div>
+              </div>
+              <label style={{ ...gkBtn('ghost'), cursor: 'pointer', margin: 0 }}>
+                <Plus size={13} /> Image
+                <input type="file" accept="image/*" onChange={(e) => onImage(pkg, e)} style={{ display: 'none' }} />
+              </label>
+              <button
+                onClick={() => patch(pkg, { isActive: !pkg.isActive })}
+                disabled={busyId === pkg._id}
+                style={{ ...gkBtn(pkg.isActive ? 'ghost' : 'primary'), cursor: busyId === pkg._id ? 'wait' : 'pointer' }}
+              >
+                {pkg.isActive ? <><X size={13} /> Disable</> : <><Check size={13} /> Enable</>}
+              </button>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// ── Base prices ──────────────────────────────────────────────────────────
+const BasePriceSettings = ({ serviceTypes, reload }) => {
+  const [draft, setDraft] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const d = {};
+    serviceTypes.forEach((t) => { d[t._id] = String(t.basePrice ?? 0); });
+    setDraft(d);
+  }, [serviceTypes]);
+
+  const dirty = serviceTypes.filter((t) => String(t.basePrice ?? 0) !== (draft[t._id] ?? ''));
+  const unpriced = serviceTypes.filter((t) => !t.basePrice);
+
+  const saveAll = async () => {
+    const updates = dirty
+      .map((t) => ({ id: t._id, basePrice: Number(draft[t._id]) }))
+      .filter((u) => Number.isFinite(u.basePrice) && u.basePrice >= 0);
+
+    if (!updates.length) { toast.error('Nothing to save'); return; }
+    const zeros = updates.filter((u) => u.basePrice === 0);
+    if (zeros.length && !window.confirm(
+      `${zeros.length} package(s) would be set to ₹0 and shown as free. Continue?`
+    )) return;
+
+    setSaving(true);
+    try {
+      await API.put('/admin/service-types/bulk-prices', { updates });
+      toast.success(`Updated ${updates.length} price${updates.length === 1 ? '' : 's'}`);
+      reload();
+    } catch (err) {
+      console.error('[BasePriceSettings.saveAll]', err);
+      toast.error(err.response?.data?.message || 'Could not save prices');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const grouped = GK_CATEGORIES.map((c) => ({
+    ...c, packages: serviceTypes.filter((t) => t.categoryId === c.id),
+  })).filter((c) => c.packages.length);
+
+  return (
+    <div>
+      <div style={{ background: '#EFF6FF', border: '1.5px solid #BFDBFE', borderRadius: '12px', padding: '1rem 1.2rem', marginBottom: '1.5rem' }}>
+        <p style={{ color: '#1E40AF', fontSize: '0.85rem', fontWeight: 600, lineHeight: 1.55 }}>
+          Base price is what a customer pays when their car has no per-model override — which is
+          always the case for manually-entered cars. Set a per-car price under
+          <strong> Manage Cars</strong> to override any of these.
+        </p>
+      </div>
+
+      {unpriced.length > 0 && (
+        <div style={{ display: 'flex', gap: '0.6rem', background: '#FFFBEB', border: '1.5px solid #FDE68A', borderRadius: '12px', padding: '0.9rem 1.1rem', marginBottom: '1.5rem' }}>
+          <AlertCircle size={17} style={{ color: '#D97706', flexShrink: 0, marginTop: '0.1rem' }} />
+          <span style={{ color: '#92400E', fontSize: '0.82rem', fontWeight: 600, lineHeight: 1.5 }}>
+            {unpriced.length} package(s) have no base price and show as <em>Price on request</em> to
+            customers with a manually-entered car.
+          </span>
+        </div>
+      )}
+
+      {grouped.map((cat) => (
+        <div key={cat.id} style={{ background: '#FFF', border: '1.5px solid #EEE', borderRadius: '16px', padding: '1.25rem', marginBottom: '1rem' }}>
+          <h4 style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '1.05rem', color: '#0F172A', marginBottom: '0.9rem' }}>
+            {cat.id}. {cat.name}
+          </h4>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.7rem' }}>
+            {cat.packages.map((pkg) => {
+              const changed = String(pkg.basePrice ?? 0) !== (draft[pkg._id] ?? '');
+              return (
+                <div key={pkg._id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', background: changed ? '#EFF6FF' : '#F8FAFC', border: `1px solid ${changed ? '#BFDBFE' : '#E2E8F0'}`, borderRadius: '10px', padding: '0.55rem 0.8rem' }}>
+                  <span style={{ flex: 1, fontSize: '0.78rem', fontWeight: 700, color: '#334155', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {pkg.label}
+                  </span>
+                  <span style={{ color: '#94A3B8', fontWeight: 800, fontSize: '0.8rem' }}>₹</span>
+                  <input
+                    type="number" min="0"
+                    value={draft[pkg._id] ?? ''}
+                    onChange={(e) => setDraft({ ...draft, [pkg._id]: e.target.value })}
+                    style={{ width: 82, padding: '0.35rem 0.5rem', borderRadius: '8px', border: '1.5px solid #E2E8F0', fontSize: '0.8rem', fontWeight: 700, outline: 'none' }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+
+      <div style={{ position: 'sticky', bottom: '1rem', display: 'flex', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
+        <button onClick={saveAll} disabled={saving || dirty.length === 0}
+          style={{
+            ...gkBtn(dirty.length ? 'primary' : 'ghost'),
+            padding: '0.85rem 1.6rem', fontSize: '0.85rem',
+            cursor: saving ? 'wait' : dirty.length ? 'pointer' : 'not-allowed',
+            boxShadow: dirty.length ? '0 10px 26px rgba(30,58,138,0.22)' : 'none',
+          }}>
+          {saving ? <Loader size={15} /> : <Check size={15} />}
+          {dirty.length ? `Save ${dirty.length} Change${dirty.length === 1 ? '' : 's'}` : 'No Changes'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ── Tab shell ────────────────────────────────────────────────────────────
+const CarServicesTab = () => {
+  const [activeSection, setActiveSection] = useState('cars');
+  const [serviceTypes, setServiceTypes] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadTypes = () => {
+    setLoading(true);
+    adminApi.getServiceTypes()
+      .then(({ data }) => setServiceTypes(data.serviceTypes || []))
+      .catch((err) => { console.error('[CarServicesTab.loadTypes]', err); toast.error('Could not load service packages'); })
+      .finally(() => setLoading(false));
+  };
+  useEffect(loadTypes, []);
+
+  const SECTIONS = [
+    { id: 'cars', label: 'Manage Cars', icon: Car },
+    { id: 'categories', label: 'Categories', icon: List },
+    { id: 'baseprice', label: 'Base Price Settings', icon: TrendingUp },
+  ];
+
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
+        {SECTIONS.map(({ id, label, icon: Icon }) => (
+          <button key={id} onClick={() => setActiveSection(id)}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '0.45rem',
+              background: activeSection === id ? 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)' : '#FFF',
+              color: activeSection === id ? '#FFF' : '#475569',
+              border: `1.5px solid ${activeSection === id ? 'transparent' : '#E2E8F0'}`,
+              borderRadius: '10px', padding: '0.6rem 1.1rem', cursor: 'pointer',
+              fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, fontSize: '0.82rem',
+              letterSpacing: '0.05em', textTransform: 'uppercase',
+            }}>
+            <Icon size={14} /> {label}
+          </button>
+        ))}
+      </div>
+
+      {loading ? <LoadingSpinner /> : (
+        <>
+          {activeSection === 'cars' && <CarsManagement serviceTypes={serviceTypes} />}
+          {activeSection === 'categories' && <CategoriesManagement serviceTypes={serviceTypes} reload={loadTypes} />}
+          {activeSection === 'baseprice' && <BasePriceSettings serviceTypes={serviceTypes} reload={loadTypes} />}
+        </>
+      )}
+    </div>
+  );
+};
+
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -3268,6 +3996,7 @@ export default function AdminDashboard() {
 
   const sidebarLinks = [
     { id: 'dashboard', icon: BarChart3, label: 'Dashboard' },
+    { id: 'car-services', icon: Wrench, label: 'Car Services' },
      { id: 'live-tracking', icon: MapPin, label: 'Live Tracking' },
     { id: 'users', icon: Users, label: 'Users' },
     { id: 'bikes', icon: Car, label: 'Cars' },
@@ -3322,10 +4051,10 @@ export default function AdminDashboard() {
       <div className="admin-mobile-topbar" style={{ display: 'none', position: 'fixed', top: 0, left: 0, right: 0, zIndex: 60, background: '#111', borderBottom: '1px solid #2A2A2A', padding: '0.7rem 1rem', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
           <div style={{ width: 54, height: 54, background: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '2px solid #2A2A2A' }}>
-            <img src="/logo.png" alt="Auto Xpress" style={{ width: '85%', height: '85%', objectFit: 'contain' }} />
+            <div style={{ width: '100%', height: '100%', borderRadius: '12px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, color: 'white', fontSize: '1.1rem' }}>GK</span></div>
           </div>
           <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, color: 'white', fontSize: '1.2rem', letterSpacing: '-0.02em' }}>
-            Auto Xpress
+            GK Motors
           </span>
         </div>
         <button onClick={() => setSidebarOpen(!sidebarOpen)} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', padding: '0.3rem' }}>
@@ -3339,10 +4068,10 @@ export default function AdminDashboard() {
         <div style={{ padding: '2rem 1.5rem', borderBottom: '1px solid #2A2A2A' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem' }}>
             <div style={{ width: 85, height: 85, background: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '3px solid #2A2A2A' }}>
-              <img src="/logo.png" alt="Auto Xpress" style={{ width: '85%', height: '85%', objectFit: 'contain' }} />
+              <div style={{ width: '100%', height: '100%', borderRadius: '12px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, color: 'white', fontSize: '1.1rem' }}>GK</span></div>
             </div>
             <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, color: 'white', fontSize: '1.5rem', letterSpacing: '-0.02em' }}>
-              Auto Xpress
+              GK Motors
             </span>
           </div>
           <div style={{ color: '#555', fontSize: '0.8rem', marginTop: '0.4rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>ADMIN PORTAL</div>
@@ -3433,6 +4162,7 @@ export default function AdminDashboard() {
             </>
           )}
 
+          {activeTab === 'car-services' && <CarServicesTab />}
           {activeTab === 'users' && <UsersTab />}
           {activeTab === 'services' && <ServicesTab />}
           {activeTab === 'parts' && <PartsTab />}

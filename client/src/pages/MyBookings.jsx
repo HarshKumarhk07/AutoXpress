@@ -23,10 +23,8 @@ const statusBadge = (status) => {
 export default function MyBookings() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('tab') || 'services';
-  });
+  // [GK MOTORS] Only the services tab is live; marketplace tabs are disabled.
+  const [activeTab, setActiveTab] = useState('services');
   const [services, setServices] = useState([]);
   const [sells, setSells] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -37,13 +35,12 @@ export default function MyBookings() {
 
   useEffect(() => {
     if (!user) { navigate('/login'); return; }
-    Promise.allSettled([getMyBookings(), getMySellRequests(), getMyOrders(), getMyEnquiries(), getMyRentalBookings()])
+    // [GK MOTORS] Marketplace fetches disabled. Restore the full list to bring the
+    // sells / orders / enquiries / rentals tabs back to life:
+    // Promise.allSettled([getMyBookings(), getMySellRequests(), getMyOrders(), getMyEnquiries(), getMyRentalBookings()])
+    Promise.allSettled([getMyBookings()])
       .then((results) => {
         if (results[0].status === 'fulfilled') setServices(results[0].value.data.bookings);
-        if (results[1].status === 'fulfilled') setSells(results[1].value.data.requests);
-        if (results[2].status === 'fulfilled') setOrders(results[2].value.data.orders);
-        if (results[3].status === 'fulfilled') setEnquiries(results[3].value.data.enquiries || []);
-        if (results[4].status === 'fulfilled') setRentals(results[4].value.data.bookings || []);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -67,7 +64,7 @@ export default function MyBookings() {
         key,
         amount: order.amount,
         currency: order.currency,
-        name: 'Auto Xpress',
+        name: 'GK Motors',
         description: `Balance Payment for ${booking.carSnapshot?.brand} ${booking.carSnapshot?.model}`,
         order_id: order.id,
         handler: async (response) => {
@@ -97,10 +94,13 @@ export default function MyBookings() {
 
   const tabs = [
     { id: 'services', label: `Services (${services.length})`, icon: Wrench },
+    /* [GK MOTORS TRANSFORM] Marketplace tabs disabled. The render blocks for these
+       ids still exist below and go live again the moment they are re-listed here.
     { id: 'rentals', label: `Rentals (${rentals.length})`, icon: Car },
     { id: 'enquiries', label: `Buy Requests (${enquiries.length})`, icon: MessageSquare },
     { id: 'sells', label: `Sell Requests (${sells.length})`, icon: TrendingUp },
     { id: 'orders', label: `Orders (${orders.length})`, icon: ShoppingBag },
+    */
   ];
 
   return (

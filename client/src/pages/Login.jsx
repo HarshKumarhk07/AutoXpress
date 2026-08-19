@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
 import { sendOTP } from '../api/authApi';
@@ -9,6 +9,11 @@ import { Eye, EyeOff, Lock, Mail, Phone, ArrowRight, Loader } from 'lucide-react
 export default function Login() {
   const { login, loginWithOTP, loading } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // Where to send the user once they are in. Only same-origin paths are
+  // honoured so a crafted ?redirect= cannot bounce them off-site.
+  const rawRedirect = searchParams.get('redirect') || '/';
+  const redirectTo = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
   const [mode, setMode] = useState('password'); // 'password' | 'otp'
   const [otpSent, setOtpSent] = useState(false);
   const [showPass, setShowPass] = useState(false);
@@ -21,7 +26,7 @@ export default function Login() {
       if (mode === 'password') {
         await login(data);
         toast.success('Welcome back!');
-        navigate('/');
+        navigate(redirectTo, { replace: true });
       } else if (mode === 'otp' && !otpSent) {
         await sendOTP({ email: data.email, phone: data.phone });
         setOtpSent(true);
@@ -29,7 +34,7 @@ export default function Login() {
       } else if (mode === 'otp' && otpSent) {
         await loginWithOTP({ email: data.email, phone: data.phone, otp: data.otp });
         toast.success('Welcome!');
-        navigate('/');
+        navigate(redirectTo, { replace: true });
       }
     } catch (err) {
       toast.error(err.message);
@@ -58,9 +63,9 @@ export default function Login() {
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '1.2rem' }}>
           <Link to="/" className="login-logo" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-            <img src="/logo.png" alt="Auto Xpress" style={{ height: 54, objectFit: 'contain' }} />
+            <div style={{ width: 54, height: 54, borderRadius: '14px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 950, color: 'white', fontSize: '1.5rem' }}>GK</span></div>
             <span style={{ fontFamily: 'Rajdhani, sans-serif', fontWeight: 900, color: '#0F172A', fontSize: '1.6rem', letterSpacing: '0.03em' }}>
-              Auto Xpress
+              GK Motors
             </span>
           </Link>
           <h1 className="login-title" style={{ color: '#111', fontSize: '1.6rem', fontWeight: 900, marginTop: '1rem', fontFamily: 'Rajdhani, sans-serif' }}>Welcome Back</h1>
@@ -155,7 +160,7 @@ export default function Login() {
  
         <p className="signup-text" style={{ textAlign: 'center', color: '#666', marginTop: '1.2rem', fontSize: '0.9rem', fontWeight: 500 }}>
           Don't have an account?{' '}
-          <Link to="/register" style={{ color: '#1E3A8A', textDecoration: 'none', fontWeight: 700 }}>Sign Up Now</Link>
+          <Link to={redirectTo !== '/' ? `/register?redirect=${encodeURIComponent(redirectTo)}` : "/register"} style={{ color: '#1E3A8A', textDecoration: 'none', fontWeight: 700 }}>Sign Up Now</Link>
         </p>
       </div>
     </div>

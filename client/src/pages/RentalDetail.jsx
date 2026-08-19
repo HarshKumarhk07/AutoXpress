@@ -196,7 +196,7 @@ export default function RentalDetail() {
         key: razorpayKey,
         amount: order.amount,
         currency: order.currency,
-        name: 'Auto Xpress',
+        name: 'GK Motors',
         description: `${car.brand} ${car.model} Booking`,
         order_id: order.id,
         handler: async (response) => {

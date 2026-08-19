@@ -19,6 +19,8 @@ const sellRoutes = require('./routes/sellRoutes');
 const partRoutes = require('./routes/partRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const rentalRoutes = require('./routes/rentalRoutes');
+const serviceCarRoutes = require('./routes/serviceCarRoutes');
+const contactRoutes = require('./routes/contactRoutes');
 
 // Connect to MongoDB
 connectDB();
@@ -65,6 +67,8 @@ app.use('/api/sell', sellRoutes);
 app.use('/api/store', partRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/rentals', rentalRoutes);
+app.use('/api/service-cars', serviceCarRoutes);
+app.use('/api/contact', contactRoutes);
 
 // 404 Handler
 app.use((req, res) => {

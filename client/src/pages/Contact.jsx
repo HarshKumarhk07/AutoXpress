@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Mail, Phone, MapPin, Clock, Send, User, Bike, ChevronDown } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, Send, User, Bike, ChevronDown, Loader } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { sendContactMessage } from '../api/contactApi';
+import { reportApiError } from '../api/apiError';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -11,10 +13,31 @@ export default function Contact() {
     message: ''
   });
 
-  const handleSubmit = (e) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    toast.success("Thank you! Your request has been sent. We'll contact you soon.");
-    setFormData({ name: '', email: '', phone: '', serviceType: 'Engine Repair', message: '' });
+    if (submitting) return;   // guard against a double click
+
+    if (!formData.name.trim() || !formData.message.trim()) {
+      toast.error('Please fill in your name and a message');
+      return;
+    }
+    if (!formData.email.trim() && !formData.phone.trim()) {
+      toast.error('Leave an email or a phone number so we can reply');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { data } = await sendContactMessage(formData);
+      toast.success(data.message || "Thanks — we'll be in touch shortly.");
+      setFormData({ name: '', email: '', phone: '', serviceType: 'Engine Repair', message: '' });
+    } catch (err) {
+      toast.error(reportApiError('Contact.handleSubmit', err, 'Could not send your message'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -162,8 +185,8 @@ export default function Contact() {
                 style={{ resize: 'none', padding: '1rem', height: 'auto' }}
               />
 
-              <button type="submit" className="btn-primary" style={{ padding: '1.1rem', width: '100%', justifyContent: 'center', fontSize: '1rem', letterSpacing: '0.05em' }}>
-                SUBMIT REQUEST <Send size={18} />
+              <button type="submit" disabled={submitting} className="btn-primary" style={{ padding: '1.1rem', width: '100%', justifyContent: 'center', fontSize: '1rem', letterSpacing: '0.05em', opacity: submitting ? 0.7 : 1, cursor: submitting ? 'wait' : 'pointer' }}>
+                {submitting ? <>SENDING… <Loader size={18} /></> : <>SUBMIT REQUEST <Send size={18} /></>}
               </button>
             </form>
           </div>

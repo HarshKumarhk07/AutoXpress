@@ -77,6 +77,23 @@ exports.uploadCategoryMedia = multer({
   limits: { fileSize: 5 * 1024 * 1024 }
 });
 
+// Service-car images for the GK Motors service booking flow
+const serviceCarStorage = isCloudinaryConfigured
+  ? new CloudinaryStorage({
+      cloudinary,
+      params: { folder: 'bikeservice/service-cars', allowed_formats: ['jpg', 'jpeg', 'png', 'webp'] },
+    })
+  : getLocalStorage('service-cars');
+
+exports.uploadServiceCarImage = multer({
+  storage: serviceCarStorage,
+  fileFilter: (req, file, cb) => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    cb(null, allowed.includes(file.mimetype));
+  },
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
 // KYC documents (Aadhar, PAN, License) for rental bookings
 const kycStorage = isCloudinaryConfigured
   ? new CloudinaryStorage({

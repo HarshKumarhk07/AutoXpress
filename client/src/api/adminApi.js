@@ -50,3 +50,20 @@ export const getAdminBrands = () => API.get('/admin/brands-list');
 export const createBrand = (data) => API.post('/admin/brands', data, { headers: { 'Content-Type': 'multipart/form-data' } });
 export const deleteBrand = (id) => API.delete(`/admin/brands/${id}`);
 
+// ── GK Motors: service cars ──
+export const getAdminServiceCars = () => API.get('/service-cars/admin');
+export const createAdminServiceCar = (formData) =>
+  API.post('/service-cars', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const updateAdminServiceCar = (id, formData) =>
+  API.put(`/service-cars/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const deleteAdminServiceCar = (id) => API.delete(`/service-cars/${id}`);
+
+// ── GK Motors: service packages (ServiceType docs) ──
+// Multipart variant so a category image can be attached.
+export const updateServiceTypeMultipart = (id, formData) =>
+  API.put(`/admin/service-types/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+
+// One image for a whole category (applied to every package inside it).
+// Pass an empty FormData to clear it and fall back to the shipped illustration.
+export const setCategoryImage = (categoryId, formData) =>
+  API.put(`/admin/service-types/category-image/${categoryId}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
